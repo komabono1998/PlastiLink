@@ -37,7 +37,7 @@ $exportBase = '/reports/' . $key . '/export/';
 </form>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div class="small text-muted"><strong><?= e($meta['period']) ?></strong><?= $meta['filters'] !== '' ? ' · ' . e($meta['filters']) : '' ?> · generated <?= e($meta['generated']) ?></div>
+  <div class="small text-muted"><strong><?= e($meta['period']) ?></strong><?= $meta['filters'] !== '' ? ' · ' . e($meta['filters']) : '' ?> · generated <?= e($meta['generated']) ?><?= !empty($meta['generated_by']) ? ' by ' . e($meta['generated_by']) : '' ?></div>
   <?php if ($canExport): ?>
   <div class="d-flex flex-wrap gap-2">
     <?php foreach (['csv' => ['filetype-csv', 'CSV'], 'xlsx' => ['file-earmark-excel', 'Excel'], 'pdf' => ['file-earmark-pdf', 'PDF']] as $fmt => [$icon, $label]): ?>

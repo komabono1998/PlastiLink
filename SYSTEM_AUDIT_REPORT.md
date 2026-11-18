@@ -148,3 +148,9 @@ CRUD, search, filtering and pagination are exercised inside the module suites. T
 | Documentation | **READY** | Section 4 |
 
 **Overall assessment.** The application code, database and security controls are in good condition and consistently verified: 1,433 automated checks pass, the database is internally consistent, the deployment package is clean, and the one real defect the new audit found has been fixed. It is **ready for a staging deployment and user acceptance testing** following `DEPLOYMENT_GUIDE.md`. It is **not yet ready to go live with real money**: that needs the BLOCKED items above (hosting and HTTPS rehearsal, provider sandbox tests with small real amounts, real data) and the NEEDS ATTENTION items closed, in particular re-running the suites against Apache on your machine, a load test on staging, a dependency check, and an off-server backup with a restore test.
+
+## 10. Addendum (18 November 2026, after the audit commit)
+
+- **Report PDF redesigned** (branded header with logo, report-details box, summary and data tables, totals that are no longer cut off, footer naming who generated the report with their role and the time). See `CHANGELOG.md`. The PDF was rendered to images and checked by eye for three reports (collections, financial, picker performance), including a second page; new automated checks cover the footer, header, tables and absence of truncated cells.
+- **A test failure existed in the commit already pushed (`2946f51`).** The security suite's "no secret files tracked in git" check was too strict and flagged the secret-free `.env.example` template once it was committed (the suite had passed only before the template was committed). The check is corrected; it was a test defect, not a leak: the history scan and `tests/audit_env.php` confirm `.env.example` contains no secret values.
+- **Current total: 1,438 checks, 0 failed** (82 in the reports suite, up from 77).

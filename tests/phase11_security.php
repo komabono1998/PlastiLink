@@ -86,7 +86,8 @@ check('Production defaults: env production, debug off, CSP enforced (config/app.
 // ================================================================ static properties of the repository
 $tracked = array_filter(explode("\n", (string) shell_exec('git -C ' . escapeshellarg(dirname(__DIR__)) . ' ls-files 2>&1')));
 check('Git tracks files (so the repository checks below mean something)', count($tracked) > 100);
-check('No local config, key or environment files are tracked by git', !array_filter($tracked, fn($f) => preg_match('#(\.local\.php$|(^|/)\.env|\.pem$|\.key$|id_rsa|\.sql$|\.sql\.gz|\.enc$)#', $f)));
+// ".env.example" is the secret-free template and is meant to be tracked (tests/audit_env.php checks it holds no secret values)
+check('No local config, key or environment files are tracked by git', !array_filter($tracked, fn($f) => preg_match('#(\.local\.php$|(^|/)\.env(?!\.example$)|\.pem$|\.key$|id_rsa|\.sql$|\.sql\.gz|\.enc$)#', $f)));
 $secretRx = '/(AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|sk_live_[0-9a-zA-Z]{10,}|xox[baprs]-[0-9A-Za-z-]{10,}|(api_key|secret|password|client_secret|subscription_key)[\'"]?\s*(=>|=|:)\s*[\'"][A-Za-z0-9+\/_\-]{16,}[\'"])/i';
 $hits = [];
 foreach ($tracked as $f) {
