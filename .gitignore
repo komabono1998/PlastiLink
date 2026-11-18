@@ -23,3 +23,13 @@ storage/backups/*
 
 # Android test app build output (the APK itself goes to deploy/dist, already ignored)
 /android/build/
+
+# Private grant application drafts (not part of the product)
+/docs/AYCF_APPLICATION.*
+
+# Session files
+storage/sessions/*
+!storage/sessions/.gitkeep
+
+# keep the template tracked
+!.env.example

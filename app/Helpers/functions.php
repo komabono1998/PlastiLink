@@ -126,6 +126,22 @@ function format_kg(int|float|string $kg): string
     return rtrim(rtrim(number_format((float) $kg, 2, '.', ','), '0'), '.') . ' kg';
 }
 
+/** "just now", "5 min ago", "3 h ago", "2 days ago", then a date: for activity feeds. Input is a UTC database timestamp. */
+function format_ago(?string $utc): string
+{
+    if (!$utc) {
+        return '—';
+    }
+    $secs = max(0, time() - (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->getTimestamp());
+    return match (true) {
+        $secs < 60 => 'just now',
+        $secs < 3600 => intdiv($secs, 60) . ' min ago',
+        $secs < 86400 => intdiv($secs, 3600) . ' h ago',
+        $secs < 7 * 86400 => ($d = intdiv($secs, 86400)) . ($d === 1 ? ' day ago' : ' days ago'),
+        default => format_datetime($utc, 'd M Y'),
+    };
+}
+
 /** Convert a UTC database timestamp to Africa/Kampala for display. */
 function format_datetime(?string $utc, string $format = 'd M Y, H:i'): string
 {

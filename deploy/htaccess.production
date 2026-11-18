@@ -13,9 +13,9 @@ ServerSignature Off
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Never serve application internals, tooling, backups or hidden files
-    RewriteRule ^(app|config|database|storage|resources|routes|tests|deploy|docs)(/|$) - [F,L]
+    RewriteRule ^(app|config|database|storage|resources|routes|tests|deploy|docs|android)(/|$) - [F,L]
     RewriteRule ^(migrate|seed|jobs|backup|create-admin)\.php$ - [F,L]
-    RewriteRule ^(README\.md|CHANGELOG\.md|composer\..*)$ - [F,L]
+    RewriteRule ^([A-Za-z_]+\.md|composer\..*|\.env.*)$ - [F,L]
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
     RewriteRule \.(sql|gz|enc|zip|bak|log|env|ini|example)$ - [F,L]
 

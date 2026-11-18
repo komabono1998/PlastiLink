@@ -17,6 +17,7 @@ use App\Controllers\PaymentController;
 use App\Controllers\PayoutController;
 use App\Controllers\InventoryController;
 use App\Controllers\MarketplaceController;
+use App\Controllers\NotificationController;
 use App\Controllers\OrderController;
 use App\Controllers\TransferController;
 use App\Controllers\PriceController;
@@ -219,6 +220,8 @@ $router->post('/recyclers/{id:\d+}/location', [RecyclerController::class, 'locat
 $router->post('/recyclers/{id:\d+}/decision', [RecyclerController::class, 'decide'], [$auth, new PermissionMiddleware('recyclers.approve')]);
 
 // Approval queue (pickers for hub managers / admins, recyclers for admins and project managers)
+// Notification bell (JSON): only roles that have something to approve or act on
+$router->get('/notifications', [NotificationController::class, 'index'], [$auth, new AnyPermissionMiddleware(...\App\Services\NotificationService::BELL_PERMISSIONS)]);
 $router->get('/approvals', [ApprovalController::class, 'index'], [$auth, new AnyPermissionMiddleware('pickers.manage', 'recyclers.approve')]);
 
 // Role dashboards: every route is protected on the server, not just hidden in the menu.

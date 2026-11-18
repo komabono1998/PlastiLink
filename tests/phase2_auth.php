@@ -240,7 +240,8 @@ check('Suspending a user ends their access on the next request', $r['status'] ==
 // ---------------------------------------------------------------- idle timeout
 $idle = $clients['recycler'];
 $sid = sessionId($idle);
-$file = rtrim((string) ini_get('session.save_path') ?: sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'sess_' . $sid;
+$file = rtrim(\App\Core\Session::savePath() ?? ((string) ini_get('session.save_path') ?: sys_get_temp_dir()), '\\/') . DIRECTORY_SEPARATOR . 'sess_' . $sid;
+check('Session files are kept in the private storage/sessions folder', is_file($file), $file);
 if ($sid !== '' && is_file($file)) {
     $data = (string) file_get_contents($file);
     file_put_contents($file, preg_replace('/last_activity\|i:\d+;/', 'last_activity|i:' . (time() - 8000) . ';', $data));

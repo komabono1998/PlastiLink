@@ -14,7 +14,16 @@
   <link rel="apple-touch-icon" href="<?= e(asset('img/icons/apple-touch-icon.png')) ?>">
   <title><?= e(($title ?? '') !== '' ? $title . ' · ' : '') ?><?= e(config('app.name')) ?></title>
   <meta name="description" content="<?= e(config('app.tagline')) ?>">
-  <meta name="theme-color" content="#086B52">
+  <meta name="theme-color" content="#0B6B57">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<?= e(config('app.name')) ?>">
+  <meta property="og:title" content="<?= e(($title ?? '') !== '' && ($title ?? '') !== 'Home' ? $title . ' · ' . config('app.name') : config('app.name') . ': ' . config('app.tagline')) ?>">
+  <meta property="og:description" content="<?= e(config('app.tagline')) ?> A marketplace connecting waste pickers, collection hubs and recyclers in Gulu City, Uganda.">
+  <?php if ((string) config('app.url') !== ''): ?>
+  <meta property="og:url" content="<?= e(rtrim((string) config('app.url'), '/') . '/') ?>">
+  <meta property="og:image" content="<?= e(rtrim((string) config('app.url'), '/') . parse_url(asset('img/brand/logo-mark.png'), PHP_URL_PATH)) ?>">
+  <?php endif; ?>
+  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="<?= e(asset('vendor/bootstrap/bootstrap.min.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset('vendor/bootstrap-icons/bootstrap-icons.min.css')) ?>">
   <link rel="stylesheet" href="<?= e(asset('css/plastilink.css')) ?>">

@@ -28,8 +28,8 @@ $out = $root . '/deploy/dist';
 
 $exclude = [
     '#^\.git(/|$)#', '#^\.gitignore$#', '#^\.gitattributes$#', '#^\.claude(/|$)#', '#^tests(/|$)#', '#^docs(/|$)#', '#^android(/|$)#', '#^deploy/(?!preflight\.php$)#',
-    '#^seed\.php$#', '#^config/.*\.local\.php$#', '#^storage/logs/.+#', '#^storage/receipts/.+#', '#^storage/backups/.+#',
-    '#^public/uploads/.+#', '#\.log$#', '#^CHANGELOG\.md$#',
+    '#^seed\.php$#', '#^config/.*\.local\.php$#', '#^storage/logs/.+#', '#^storage/receipts/.+#', '#^storage/backups/.+#', '#^storage/sessions/.+#',
+    '#^public/uploads/.+#', '#\.log$#', '#^CHANGELOG\.md$#', '#^[A-Z_]+\.md$#', '#^\.env(\.example)?$#',
 ];
 $files = [];
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
@@ -116,4 +116,4 @@ foreach ($sums as $n => $h) {
     $lines .= "$h  $n\n";
 }
 file_put_contents($out . '/SHA256SUMS.txt', $lines);
-echo "Files in the package: " . count($files) . "\nChecksums: deploy/dist/SHA256SUMS.txt\nNext: see docs/DEPLOYMENT.md\n";
+echo "Files in the package: " . count($files) . "\nChecksums: deploy/dist/SHA256SUMS.txt\nNext: see DEPLOYMENT_GUIDE.md\n";

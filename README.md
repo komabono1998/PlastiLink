@@ -2,16 +2,30 @@
 
 *Turning Plastic Waste into Income.* A marketplace connecting waste pickers, collection hubs and recycling companies in Gulu City, Uganda.
 
-**Stack:** PHP 8.2+ (custom MVC, no framework) · PDO · MySQL/MariaDB · Bootstrap 5 · Bootstrap Icons · Chart.js. No Composer or Node needed.
+**Stack:** PHP 8.2+ (custom MVC, no framework) · PDO · MySQL/MariaDB · Bootstrap 5 · Bootstrap Icons · Chart.js · Leaflet. No Composer or Node needed (front-end libraries are bundled in `public/assets/vendor/`).
 
-**Status:** Phases 1 to 7 complete (foundation, authentication and RBAC, administration and registrations, collection hub operations, inventory, recycler marketplace, financial management). See "Roadmap".
+**Status:** all 11 planned phases are built and tested, followed by a full audit and production-readiness pass (see [`SYSTEM_AUDIT_REPORT.md`](SYSTEM_AUDIT_REPORT.md) for what was checked, fixed and what is still outstanding). It has **not** been deployed to a live server and has not yet run with real users.
+
+## Documentation
+
+| Document | What it is for |
+|---|---|
+| [`SYSTEM_REQUIREMENTS.md`](SYSTEM_REQUIREMENTS.md) | PHP version and extensions, database, web server, browsers |
+| [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md) | Step-by-step deployment to a production server (Hostinger and others) |
+| [`DATABASE_SETUP.md`](DATABASE_SETUP.md) | Creating the database, migrations, integrity checks, backups and restore |
+| [`SYSTEM_AUDIT_REPORT.md`](SYSTEM_AUDIT_REPORT.md) | The audit: findings, fixes, test results, status of each area, outstanding work |
+| [`.env.example`](.env.example) | Every setting that can be supplied through `.env` or server environment variables |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed, newest first |
+| [`docs/`](docs/) | Operations, security, architecture, data protection, user guides, UAT scripts, mobile and Android notes |
 
 ## Local setup (Windows + XAMPP)
 
 1. Start **Apache** and **MySQL** in the XAMPP control panel. Enable `mod_rewrite` (on by default).
 2. Place the project in `C:\xampp\htdocs\PlastiLink`.
-3. Copy the config templates (both real files are git-ignored):
+3. Configure the application with **one** of these (all real files are git-ignored; priority: defaults < `config/*.local.php` < `.env` < real environment variables):
    ```
+   copy .env.example .env                                           (recommended: every setting is explained in the file)
+   -- or --
    copy config\app.local.php.example config\app.local.php
    copy config\database.local.php.example config\database.local.php
    ```
@@ -138,7 +152,9 @@ Everything is **off by default** and falls back to the safe local behaviour. Key
 ### Testing, security and deployment (Phase 11)
 
 - **Security:** a strict Content-Security-Policy (no inline scripts or event handlers; confirmations and printing use `data-confirm` / `data-print`), HSTS, Permissions-Policy and friends (`app/Core/SecurityHeaders.php`). Details, controls and accepted risks: [`docs/SECURITY.md`](docs/SECURITY.md).
-- **Tests:** `php tests/run_all.php` runs every suite; `tests/phase11_security.php` walks every route as every role and probes CSRF, injection, XSS, IDOR, file exposure and sessions; `tests/phase11_journey.php` is an end-to-end story (register → collect → earn → payout → recycler order → invoice → payment → reports → backup and restore proof); `tests/perf_load.php` loads the app with thousands of rows and concurrent users.
+- **Tests:** `php tests/run_all.php` runs every suite (all phases plus the audits below); `tests/phase11_security.php` walks every route as every role and probes CSRF, injection, XSS, IDOR, file exposure and sessions; `tests/phase11_journey.php` is an end-to-end story (register → collect → earn → payout → recycler order → invoice → payment → reports → backup and restore proof); `tests/perf_load.php` loads the app with thousands of rows and concurrent users.
+- **Audits (added in the production-readiness pass):** `tests/audit_links.php` signs in as each of the six roles and follows every link, form and asset it finds; `tests/audit_database.php` is a read-only integrity check of structure, keys, indexes and the money and stock ledgers; `tests/audit_env.php` checks `.env` handling and priority. They never change real data (the link audit creates and removes its own `phase11test.*` users).
+- **Testing against another server:** set `PLASTILINK_TEST_URL` (for example `http://localhost:8100`) to run the suites against PHP's built-in web server instead of Apache: `php -S localhost:8100 -t public tests/router.php`. `tests/router.php` serves real files, refuses dotfiles like Apache and sends everything else to `public/index.php`. (On the machine used for this audit, long-running HTTP clients were being terminated when talking to the local Apache, so the full suite was run this way.)
 - **Production configuration:** copy `config/app.production.php.example` to `config/app.local.php`; run `php deploy/preflight.php` (fails loudly on unsafe settings, demo data, missing admin, pending migrations, failing ledger checks).
 - **First administrator on a server:** `php create-admin.php --email=… --name="…"` (prints a one-time password). Never run `seed.php` in production.
 - **Package:** `php deploy/build.php` (Layout A: one zip for `public_html`) or `php deploy/build.php --split` (Layout B: private folder + public stub). The package contains no secrets, tests, docs or demo seeder. Production `.htaccess` adds HTTPS redirect, HSTS, compression and caching.
@@ -178,8 +194,11 @@ database/     migrations/, seeds/
 public/       index.php (front controller), assets/, uploads/
 resources/    views/ (layouts, components, errors, home, ...)
 routes/       web.php
-storage/      logs/, receipts/ (not web-accessible)
-tests/
+storage/      logs/, receipts/, backups/, sessions/ (not web-accessible)
+tests/        phase suites, audits, helpers
+deploy/       build.php (website package), preflight.php (server check), htaccess.production
+android/      Android test app (WebView shell) and build script
+docs/         operations, security, architecture, mobile and user documentation
 ```
 
 Request flow: `public/index.php` → bootstrap → CSRF check → `routes/web.php` → Controller → View.
@@ -194,13 +213,14 @@ Request flow: `public/index.php` → bootstrap → CSRF check → `routes/web.ph
 
 ## Security notes
 
-- Never commit `config/*.local.php`. They hold real credentials and are in `.gitignore`.
-- `app/`, `config/`, `database/`, `resources/`, `routes/`, `storage/`, `tests/` are blocked from the web by `.htaccess`.
-- `public/uploads/` blocks script execution.
+- Never commit `.env` or `config/*.local.php`. They hold real credentials and are in `.gitignore`; the package builder refuses to include them.
+- `app/`, `config/`, `database/`, `resources/`, `routes/`, `storage/`, `tests/`, `deploy/`, `docs/`, `android/`, root `*.md` files and every dotfile (including `.env`) are blocked from the web by `.htaccess`.
+- Session files live in `storage/sessions/` (private), not the shared system temp folder.
+- `public/uploads/` blocks script execution. The application has no file-upload feature.
 
-## Deploying to Hostinger (summary; full guide in Phase 11)
+## Deploying (summary)
 
-Point the domain's document root at `public/` (the root `.htaccess` is only for XAMPP), create the database and user in hPanel, add `config/app.local.php` (`env: production`, `debug: false`) and `config/database.local.php` on the server, enable SSL, then run migrations.
+Full steps: [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md). In short: build the package with `php deploy/build.php`, create the database and user (see [`DATABASE_SETUP.md`](DATABASE_SETUP.md)), upload and extract, copy `.env.example` to `.env` and fill it in (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, database and `BACKUP_KEY`), enable SSL, run `php migrate.php migrate`, `php create-admin.php`, `php deploy/preflight.php`, then add the cron jobs. Do a rehearsal on a staging address first.
 
 ## Roadmap
 
@@ -216,4 +236,6 @@ Point the domain's document root at `public/` (the root `.htaccess` is only for 
 10. **Geographic and programme monitoring** ✅
 11. **Testing and deployment** ✅ (built and tested locally; the Hostinger deployment itself and UAT are for you to carry out with docs/DEPLOYMENT.md and docs/UAT.md)
 
-PHP extensions `gd`, `zip` and `intl` are not enabled in this XAMPP install. They will be needed for Phase 8 exports.
+12. **Audit and production readiness** ✅ (see [`SYSTEM_AUDIT_REPORT.md`](SYSTEM_AUDIT_REPORT.md)): link and database audits, environment configuration, private session storage, notification bell and dashboard charts, public-site polish.
+
+PHP extensions `gd`, `zip` and `intl` are **not** needed: spreadsheet, PDF and ZIP files are written by the application itself. See [`SYSTEM_REQUIREMENTS.md`](SYSTEM_REQUIREMENTS.md) for the exact list.

@@ -66,6 +66,16 @@ $nav = $nav ?? [];
             <div class="fw-semibold small"><?= e($authUser['full_name']) ?></div>
             <div class="small text-muted"><?= e($authUser['role_name']) ?></div>
           </div>
+          <?php if (can(...\App\Services\NotificationService::BELL_PERMISSIONS)): ?>
+          <div class="dropdown">
+            <button class="btn btn-bell position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications" data-notify="<?= e(url('/notifications')) ?>">
+              <i class="bi bi-bell" aria-hidden="true"></i><span class="notify-badge" hidden>0</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end notify-menu shadow" data-notify-list>
+              <li class="dropdown-item-text text-muted small py-3 text-center">Checking…</li>
+            </ul>
+          </div>
+          <?php endif; ?>
           <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(trim((string) $authUser['full_name']), 0, 1))) ?></span>
           <form method="post" action="<?= e(url('/logout')) ?>" class="m-0">
             <?= csrf_field() ?>

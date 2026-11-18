@@ -53,7 +53,9 @@ $check('app.env is "production"', Config::get('app.env') === 'production', 'set 
 $check('app.debug is false', Config::get('app.debug') === false, 'set debug => false', false, true);
 $url = (string) Config::get('app.url', '');
 $check('app.url is set to the real https address', str_starts_with($url, 'https://'), 'set url => https://your-domain in config/app.local.php (used in emailed links)', false, true);
-$check('Local config files exist (config/app.local.php and database.local.php)', is_file(BASE_PATH . '/config/app.local.php') && is_file(BASE_PATH . '/config/database.local.php'), 'copy the .example files and fill them in');
+$hasEnv = is_file(BASE_PATH . '/.env') || getenv('DB_USERNAME') !== false;
+$check('Configuration is provided (.env, server environment variables, or config/app.local.php + database.local.php)', $hasEnv || (is_file(BASE_PATH . '/config/app.local.php') && is_file(BASE_PATH . '/config/database.local.php')), 'copy .env.example to .env and fill it in');
+$check('Database user and name are set (not the empty defaults)', (string) Config::get('database.username', '') !== '' && (string) Config::get('database.database', '') !== '', 'set DB_USERNAME and DB_DATABASE in .env');
 $check('Content-Security-Policy is enforced', Config::get('app.security.csp') === 'enforce', 'leave security.csp as "enforce"');
 $check('Payment provider is not the development mock', Config::get('app.finance.provider') !== 'mock', 'finance.provider must be manual, momo, mtn_momo or airtel_money', false, true);
 $check('SMS driver is not the development mock', Config::get('app.integrations.sms.driver') !== 'mock', 'integrations.sms.driver', false, true);
@@ -71,7 +73,7 @@ foreach (['mtn' => 'MTN MoMo', 'airtel' => 'Airtel Money'] as $k => $label) {
 }
 
 // ---- filesystem
-foreach (['storage/logs', 'storage/receipts', 'storage/backups'] as $d) {
+foreach (['storage/logs', 'storage/receipts', 'storage/backups', 'storage/sessions'] as $d) {
     $p = BASE_PATH . '/' . $d;
     if (!is_dir($p)) {
         @mkdir($p, 0750, true);
@@ -79,7 +81,7 @@ foreach (['storage/logs', 'storage/receipts', 'storage/backups'] as $d) {
     $check("Folder $d exists and is writable", is_dir($p) && is_writable($p), 'create it and make it writable by the web user');
 }
 $check('storage/ is not served by the web server (root .htaccess blocks it)', str_contains((string) @file_get_contents(BASE_PATH . '/.htaccess'), 'storage') || is_file(BASE_PATH . '/storage/.htaccess'), 'keep the shipped .htaccess files');
-foreach (['config/app.local.php', 'config/database.local.php'] as $f) {
+foreach (array_filter(['.env', 'config/app.local.php', 'config/database.local.php'], static fn($x) => is_file(BASE_PATH . '/' . $x)) as $f) {
     $perm = is_file(BASE_PATH . '/' . $f) ? substr(sprintf('%o', fileperms(BASE_PATH . '/' . $f)), -3) : '000';
     $check("$f is not world-readable (is $perm)", PHP_OS_FAMILY === 'Windows' || $local || ((int) $perm[2]) === 0, 'chmod 640 ' . $f, true);
 }

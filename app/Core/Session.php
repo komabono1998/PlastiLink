@@ -17,6 +17,12 @@ final class Session
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
         ini_set('session.gc_maxlifetime', (string) Config::get('app.session.lifetime', 7200));
+        // Our own private folder (not the shared system temp folder) and our own clean-up, so other sites on a shared host cannot read or expire these sessions
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
+        if (($dir = self::savePath()) !== null) {
+            session_save_path($dir);
+        }
         session_name((string) Config::get('app.session.name', 'plastilink_session'));
         session_set_cookie_params([
             'lifetime' => 0,
@@ -31,6 +37,19 @@ final class Session
         $_SESSION['_old_now'] = $_SESSION['_old'] ?? [];
         $_SESSION['_errors_now'] = $_SESSION['_errors'] ?? [];
         unset($_SESSION['_old'], $_SESSION['_errors']);
+    }
+
+    /**
+     * Where session files are kept: app.session.save_path, else storage/sessions (created with mode 0700).
+     * Null means "could not use it": PHP's default location is used instead.
+     */
+    public static function savePath(): ?string
+    {
+        $dir = (string) (Config::get('app.session.save_path') ?: BASE_PATH . '/storage/sessions');
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0700, true);
+        }
+        return is_dir($dir) && is_writable($dir) ? rtrim(str_replace('\\', '/', $dir), '/') : null;
     }
 
     /** @param array<string,string> $errors */

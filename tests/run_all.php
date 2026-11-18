@@ -5,7 +5,10 @@ declare(strict_types=1);
  * Run every test suite and print one summary. Exit code 0 only if everything passes.
  *   php tests/run_all.php            all suites
  *   php tests/run_all.php phase9     only suites whose file name contains "phase9"
- * Needs Apache + MariaDB running locally. NEVER run against a live database: the suites create and delete data.
+ * Also runs the link/button audit (audit_links.php) and the read-only database audit (audit_database.php).
+ * Needs a web server + MariaDB running locally. NEVER run against a live database: the suites create and delete data.
+ * Set PLASTILINK_TEST_URL (for example http://localhost:8100) to test a server other than http://localhost/PlastiLink,
+ * such as PHP's built-in server: `php -S localhost:8100 -t public <router script>`.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -13,7 +16,8 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $only = $argv[1] ?? '';
-$suites = glob(__DIR__ . '/phase*.php') ?: [];
+$baseUrl = (string) (getenv('PLASTILINK_TEST_URL') ?: '');
+$suites = array_merge(glob(__DIR__ . '/phase*.php') ?: [], glob(__DIR__ . '/audit_*.php') ?: []);
 natsort($suites);
 $total = ['passed' => 0, 'failed' => 0];
 $bad = [];
@@ -25,9 +29,18 @@ foreach ($suites as $file) {
     }
     $start = microtime(true);
     $out = [];
-    exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($file) . ' 2>&1', $out, $code);
+    $args = $name === 'audit_database' || $baseUrl === '' ? '' : ' ' . escapeshellarg($baseUrl);
+    exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($file) . $args . ' 2>&1', $out, $code);
     $text = implode("\n", $out);
     preg_match('/(\d+) passed, (\d+) failed/', $text, $m);
+    if (!$m && $name === 'audit_database') {   // the database audit reports "DATABASE OK" / "DATABASE PROBLEMS"
+        $m = $code === 0 && str_contains($text, 'DATABASE OK') ? [1, 1, 0] : [1, 0, 1];
+        foreach ($out as $line) {
+            if (str_starts_with($line, '[FAIL]')) {
+                $m[2]++;
+            }
+        }
+    }
     $p = (int) ($m[1] ?? 0);
     $f = (int) ($m[2] ?? 0);
     if (!$m) {

@@ -39,7 +39,8 @@ final class Request
     public static function basePath(): string
     {
         $script = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-        $base = rtrim(dirname($script), '/');
+        // dirname() returns "\" for a root script on Windows even for "/" input, so normalise it again
+        $base = rtrim(str_replace('\\', '/', dirname($script)), '/');
         $uri = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
         if ($base !== '' && !str_starts_with($uri, $base) && str_ends_with($base, '/public')) {

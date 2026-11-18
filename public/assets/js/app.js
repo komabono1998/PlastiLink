@@ -143,6 +143,136 @@
     });
   }
 
+  // Public home page: sections fade up as they scroll into view, and the header gets a shadow once you scroll.
+  // Elements get their hidden starting state from this script, so with JavaScript off (or reduced motion on) everything is simply visible.
+  var siteNav = document.querySelector('.site-nav');
+  if (siteNav) {
+    var onScroll = function () { siteNav.classList.toggle('is-scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.querySelector('.land-hero') && !reducedMotion && 'IntersectionObserver' in window) {
+    var revealRan = false;
+    var revealObserver = new IntersectionObserver(function (entries) {
+      revealRan = true;
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-visible'); revealObserver.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.svc-card, .about-art, .land-checks li, .feat, .land-faq .accordion-item, .cta-band, #targets .stat-card, .dark-band h2, #targets h2').forEach(function (el, i) {
+      el.classList.add('reveal');
+      el.style.transitionDelay = ((i % 4) * 70) + 'ms';
+      revealObserver.observe(el);
+    });
+    // Failsafe: if the browser never reports visibility (hidden tab, unusual renderer), show everything rather than leave it blank
+    setTimeout(function () {
+      if (!revealRan) document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+    }, 2500);
+  }
+
+  // Dashboard charts: <div data-dash-chart='{"type":"bar","labels":[],"datasets":[{"label":"","data":[]}]}'><canvas></canvas></div>
+  // Chart.js is downloaded only when a chart scrolls near the screen.
+  var dashCharts = document.querySelectorAll('[data-dash-chart]');
+  if (dashCharts.length) {
+    var chartSrc = null;
+    var chartPromise = null;
+    var loadChartJs = function () {
+      if (window.Chart) return Promise.resolve();
+      if (!chartPromise) {
+        chartPromise = new Promise(function (resolve, reject) {
+          var s = document.createElement('script');
+          s.src = chartSrc;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+      return chartPromise;
+    };
+    var green = '#0B6B57';
+    var paint = function (box) {
+      if (box.dataset.drawn) return;
+      box.dataset.drawn = '1';
+      var cfg;
+      try { cfg = JSON.parse(box.dataset.dashChart); } catch (e) { return; }
+      loadChartJs().then(function () {
+        var unit = cfg.unit ? ' ' + cfg.unit : '';
+        new window.Chart(box.querySelector('canvas'), {
+          type: cfg.type || 'bar',
+          data: {
+            labels: cfg.labels,
+            datasets: cfg.datasets.map(function (d) {
+              return Object.assign({ backgroundColor: green, borderColor: green, borderRadius: 4, maxBarThickness: 28 }, d);
+            })
+          },
+          options: {
+            indexAxis: cfg.horizontal ? 'y' : 'x',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return ' ' + c.formattedValue + unit; } } } },
+            scales: {
+              x: { grid: { display: !!cfg.horizontal }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: cfg.horizontal ? 6 : 8 } },
+              y: { beginAtZero: true, grid: { display: !cfg.horizontal } }
+            }
+          }
+        });
+      }).catch(function () { box.classList.add('chart-failed'); });
+    };
+    chartSrc = (document.querySelector('script[src*="app.js"]') || {}).src;
+    chartSrc = chartSrc ? chartSrc.replace(/js\/app\.js.*$/, 'vendor/chartjs/chart.umd.js') : null;
+    if (chartSrc) {
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); paint(en.target); } });
+        }, { rootMargin: '200px' });
+        dashCharts.forEach(function (b) { io.observe(b); });
+      } else {
+        dashCharts.forEach(paint);
+      }
+    }
+  }
+
+  // Notification bell: a small JSON request after the page has loaded, so it never slows the page down.
+  var bell = document.querySelector('[data-notify]');
+  if (bell && window.fetch) {
+    fetch(bell.dataset.notify, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var badge = bell.querySelector('.notify-badge');
+        var list = document.querySelector('[data-notify-list]');
+        if (badge) { badge.textContent = d.total > 99 ? '99+' : String(d.total); badge.hidden = d.total === 0; }
+        bell.setAttribute('aria-label', d.total === 0 ? 'Notifications: nothing waiting' : 'Notifications: ' + d.total + ' waiting');
+        if (!list) return;
+        list.textContent = '';
+        if (!d.items.length) {
+          var empty = document.createElement('li');
+          empty.className = 'dropdown-item-text text-muted small py-3 text-center';
+          empty.textContent = "You're all caught up.";
+          list.appendChild(empty);
+          return;
+        }
+        d.items.forEach(function (it) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.className = 'dropdown-item d-flex gap-2 align-items-start';
+          a.href = it.href;
+          var n = document.createElement('span');
+          n.className = 'attn-count attn-count-sm';
+          n.textContent = String(it.n);
+          var t = document.createElement('span');
+          t.className = 'small';
+          t.textContent = it.label;
+          a.appendChild(n);
+          a.appendChild(t);
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+      })
+      .catch(function () { /* the bell is optional */ });
+  }
+
   // Maps: Leaflet (about 150 KB) and the street tiles are only fetched when someone asks for a map.
   var leafletLoading = null;
   function withLeaflet(src, css, then) {

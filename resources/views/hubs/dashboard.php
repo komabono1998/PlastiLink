@@ -62,7 +62,7 @@
   <div class="col-lg-5"><div class="card h-100"><div class="card-body">
     <h2 class="h6">My hubs</h2>
     <ul class="mb-0">
-      <?php foreach ($myHubs as $h): ?><li><a href="<?= e(url('/hubs/' . $h['id'])) ?>"><?= e($h['name']) ?></a> · <?= e($h['neighbourhood']) ?></li><?php endforeach; ?>
+      <?php foreach ($myHubs as $h): ?><li><?= can('hubs.view') ? '<a href="' . e(url('/hubs/' . $h['id'])) . '">' . e($h['name']) . '</a>' : e($h['name']) ?> · <?= e($h['neighbourhood']) ?></li><?php endforeach; ?>
     </ul>
   </div></div></div>
 </div>

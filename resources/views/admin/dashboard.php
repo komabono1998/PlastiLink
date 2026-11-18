@@ -2,23 +2,11 @@
 /** @var int $usersTotal @var int $usersActive @var int $usersPending @var int $usersSuspended
  *  @var int $pickersTotal @var int $pickersPending @var int $recyclersTotal @var int $recyclersPending @var int $hubsActive
  *  @var array $byRole @var int $failed24h @var array $recentLogins @var array $today @var array $allTime @var array $stock
- *  @var array $recent @var int $transfersTransit @var int $adjustmentsPending @var int $payoutsToApprove @var int $payoutsToPay @var array $orderStats @var ?array $fin */
+ *  @var array $recent @var int $transfersTransit @var int $adjustmentsPending @var array $orderStats @var ?array $fin @var array $attention @var array $trend @var array $topHubs @var array $activity */
 $user = auth_user();
 $hour = (int) date('G');
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
 $first = explode(' ', trim((string) $user['full_name']))[0];
-
-// "Needs your attention": only items the person can act on, only when something is waiting
-$attention = [];
-$add = static function (bool $show, int $n, string $icon, string $label, string $href, string $btn) use (&$attention): void {
-    if ($show && $n > 0) { $attention[] = compact('n', 'icon', 'label', 'href', 'btn'); }
-};
-$add(can('pickers.manage', 'recyclers.approve'), $pickersPending + $recyclersPending, 'patch-check', 'registration' . (($pickersPending + $recyclersPending) === 1 ? '' : 's') . ' waiting for approval', '/approvals', 'Review');
-$add(can('collections.approve'), (int) $allTime['pending'], 'box-seam', 'collection' . ((int) $allTime['pending'] === 1 ? '' : 's') . ' waiting for approval', '/collections?status=pending', 'Review');
-$add(can('payments.approve'), $payoutsToApprove, 'cash-stack', 'payout request' . ($payoutsToApprove === 1 ? '' : 's') . ' waiting for approval', '/payouts?status=pending_approval', 'Review');
-$add(can('payments.process'), $payoutsToPay, 'credit-card', 'approved payout' . ($payoutsToPay === 1 ? '' : 's') . ' ready to pay', '/payments', 'Pay');
-$add(can('orders.review'), (int) $orderStats['awaiting'], 'receipt-cutoff', 'purchase request' . ((int) $orderStats['awaiting'] === 1 ? '' : 's') . ' waiting for a response', '/orders', 'Open');
-$add(can('inventory.approve'), $adjustmentsPending, 'clipboard-check', 'stock adjustment' . ($adjustmentsPending === 1 ? '' : 's') . ' waiting for approval', '/inventory/adjustments?status=pending', 'Review');
 
 // Quick links: only what this person may open
 $links = [
@@ -89,8 +77,39 @@ $links = [
   </div>
 </section>
 
-<?php if (can('collections.view')): ?>
-<section class="card mb-4" aria-labelledby="recent-h">
+<section class="row g-3 mb-4" aria-label="Collections overview">
+  <div class="col-lg-8">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+        <div><h2 class="h6 mb-0">Plastic collected, last 30 days</h2><div class="small text-muted">Approved collections only</div></div>
+        <div class="text-end"><div class="fs-4 fw-bold lh-1"><?= e(format_kg($trend['totalKg'])) ?></div><div class="small text-muted"><?= e($trend['totalCount']) ?> collection<?= $trend['totalCount'] === 1 ? '' : 's' ?></div></div>
+      </div>
+      <?php if ($trend['totalCount'] === 0): ?>
+        <?= component('empty-state', ['icon' => 'bar-chart-line', 'title' => 'Nothing approved in the last 30 days', 'text' => 'The chart appears when collections are approved.']) ?>
+      <?php else: ?>
+        <div class="dash-chart" data-dash-chart="<?= e(json_encode(['type' => 'bar', 'labels' => $trend['labels'], 'unit' => 'kg', 'datasets' => [['label' => 'Net kg', 'data' => $trend['kg']]]], JSON_UNESCAPED_UNICODE)) ?>">
+          <canvas role="img" aria-label="Bar chart of approved plastic collected per day over the last 30 days, <?= e(format_kg($trend['totalKg'])) ?> in total"></canvas>
+        </div>
+      <?php endif; ?>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h6 mb-0">Top hubs, last 30 days</h2><div class="small text-muted mb-2">Net kilograms approved</div>
+      <?php if (!$topHubs['labels']): ?>
+        <?= component('empty-state', ['icon' => 'shop', 'title' => 'No hub activity yet']) ?>
+      <?php else: ?>
+        <div class="dash-chart" data-dash-chart="<?= e(json_encode(['type' => 'bar', 'horizontal' => true, 'labels' => $topHubs['labels'], 'unit' => 'kg', 'datasets' => [['label' => 'Net kg', 'data' => $topHubs['kg']]]], JSON_UNESCAPED_UNICODE)) ?>">
+          <canvas role="img" aria-label="Bar chart of net kilograms by hub: <?= e(implode(', ', array_map(static fn($n, $k) => $n . ' ' . format_kg($k), $topHubs['labels'], $topHubs['kg']))) ?>"></canvas>
+        </div>
+      <?php endif; ?>
+    </div></div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+<div class="<?= $activity ? 'col-xl-8' : 'col-12' ?>"><?php if (can('collections.view')): ?>
+<section class="card h-100" aria-labelledby="recent-h">
   <div class="card-head">
     <h2 class="h6 mb-0" id="recent-h">Recent collections</h2>
     <a class="small fw-semibold" href="<?= e(url('/collections')) ?>">View all</a>
@@ -116,6 +135,26 @@ $links = [
   <?php endif; ?>
 </section>
 <?php endif; ?>
+</div>
+<?php if ($activity): ?>
+<div class="col-xl-4">
+  <section class="card h-100" aria-labelledby="activity-h">
+    <div class="card-head"><h2 class="h6 mb-0" id="activity-h">Recent activity</h2><a class="small fw-semibold" href="<?= e(url('/admin/audit')) ?>">Audit trail</a></div>
+    <ul class="activity-list list-unstyled mb-0">
+    <?php foreach ($activity as $a): ?>
+      <li>
+        <span class="activity-dot" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($a['who'], 0, 1))) ?></span>
+        <div class="min-w-0">
+          <div class="small"><strong><?= e($a['who']) ?></strong>: <?= $a['href'] ? '<a href="' . e(url($a['href'])) . '">' . e($a['text']) . '</a>' : e($a['text']) ?></div>
+          <div class="small text-muted"><?= e(format_ago($a['when'])) ?></div>
+        </div>
+      </li>
+    <?php endforeach; ?>
+    </ul>
+  </section>
+</div>
+<?php endif; ?>
+</div>
 
 <h2 class="h6 text-muted">At a glance</h2>
 <div class="row g-3 mb-4">
