@@ -44,7 +44,8 @@ final class SecurityHeaders
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: SAMEORIGIN');
         header('Referrer-Policy: strict-origin-when-cross-origin');
-        header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()');
+        // Location is allowed for our own pages only (the landing-page "show my location" button; the browser still asks the visitor first)
+        header('Permissions-Policy: geolocation=(self), microphone=(), camera=(), payment=(), usb=()');
         header('Cross-Origin-Opener-Policy: same-origin');
         if (self::isHttps() && Config::get('app.env') === 'production' && Config::get('app.security.hsts', true)) {
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains');

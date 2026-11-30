@@ -355,3 +355,35 @@ a, button, .btn, .nav-link { touch-action: manipulation; -webkit-tap-highlight-c
 @keyframes pl-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(155,209,61,.25); } 50% { box-shadow: 0 0 0 18px rgba(155,209,61,0); } }
 .dark-band .hero-orb { animation: pl-glow 3.2s ease-in-out infinite; }
 @media print { .reveal { opacity: 1 !important; transform: none !important; } .land-hero .col-lg-7 > *, .land-hero .col-lg-5 { animation: none !important; } .site-nav { position: static; } }
+
+/* ---------- Landing page: "Find a hub" map ---------- */
+.hub-panel .hub-list { display: flex; flex-direction: column; gap: .5rem; max-height: 320px; overflow-y: auto; padding-right: .2rem; }
+.hub-item { width: 100%; display: flex; align-items: center; gap: .7rem; text-align: left; background: #fff; border: 1px solid var(--pl-border); border-radius: .9rem; padding: .6rem .75rem; color: inherit; transition: border-color .15s ease, box-shadow .15s ease; }
+.hub-item:hover, .hub-item:focus-visible { border-color: var(--pl-primary); box-shadow: 0 4px 14px rgba(8,107,82,.14); }
+.hub-item.is-active { border-color: var(--pl-primary); background: var(--pl-mint); }
+.hub-item-dot { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; background: var(--pl-primary); color: var(--pl-lime); display: inline-flex; align-items: center; justify-content: center; }
+.hub-item-text { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.hub-item-dist { color: var(--pl-primary); white-space: nowrap; }
+.hub-tracker { border-top: 1px solid var(--pl-border); padding-top: 1rem; }
+.hub-route { background: var(--pl-mint); border-radius: .9rem; padding: .75rem .9rem; }
+
+.hub-map-card { position: relative; height: 480px; border-radius: 1.25rem; overflow: hidden; background: #dfe9e4; border: 1px solid var(--pl-border); box-shadow: var(--pl-shadow); }
+.hub-map-canvas { position: absolute; inset: 0; z-index: 0; }
+.hub-map-cover { position: absolute; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; color: #fff;
+  background: radial-gradient(520px 320px at 80% 10%, rgba(155,209,61,.30), transparent 60%), linear-gradient(150deg, #0b2a20, #0f3b2d 55%, #165a43); }
+.hub-map-cover::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px); background-size: 22px 22px; }
+.hub-map-cover > div { position: relative; }
+.hub-map-cover[hidden] { display: none; }
+.hub-cover-icon { font-size: 3rem; color: var(--pl-lime); }
+.hub-cover-text { color: rgba(255,255,255,.8); }
+
+.hub-pin, .user-pin { background: transparent; border: 0; }
+.hub-pin-dot { position: absolute; inset: 7px; border-radius: 50%; background: var(--pl-primary); border: 3px solid var(--pl-lime); box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.hub-pin-pulse { position: absolute; inset: 0; border-radius: 50%; background: rgba(155,209,61,.55); animation: pl-pin 2.2s ease-out infinite; }
+.hub-pin.is-reference .hub-pin-dot { background: #5B6B66; border-color: #fff; }
+.hub-pin.is-reference .hub-pin-pulse { background: rgba(91,107,102,.35); }
+.user-pin-dot { position: absolute; inset: 5px; border-radius: 50%; background: #2f6fdb; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.user-pin-pulse { position: absolute; inset: 0; border-radius: 50%; background: rgba(47,111,219,.45); animation: pl-pin 1.8s ease-out infinite; }
+@keyframes pl-pin { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+@media (max-width: 575.98px) { .hub-map-card { height: 380px; } }
+@media print { #hubs-map { display: none; } }

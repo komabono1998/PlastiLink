@@ -32,3 +32,9 @@
 - Train hub staff never to share logins and never to photograph or message screens containing personal data.
 - Agree with Africa's Talking, MTN and Airtel (as your processors) what data they receive and how it is protected.
 - Have a breach procedure (`docs/OPERATIONS.md`, Incidents) and know who must be informed, and how fast.
+
+## Landing-page map and visitors' location
+
+- **Hub locations are public.** The home page lists every hub that is **active and has coordinates**, with its name, neighbourhood, address note and map position. Nothing else about a hub (staff, stock, kilograms, money, status) is published. To keep a hub off the public map, leave its coordinates empty or mark it inactive.
+- **A visitor's location is not collected.** The "Show my location" button uses the browser's own Geolocation feature, after the browser asks the visitor. The position is used only in the visitor's browser to find the nearest hub and draw the line; it is never sent to PlastiLink, never stored, and the code is tested not to use `fetch`, `XMLHttpRequest`, cookies or local storage.
+- **Third parties, only on a click.** The street map tiles come from OpenStreetMap after the visitor presses "Open the map" (the tile server sees the visitor's IP address and the part of the map being viewed). The road-directions buttons open openstreetmap.org or Google Maps, with the visitor's position only in the link they chose to open.

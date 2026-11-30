@@ -10,7 +10,7 @@
 | Injection | PDO prepared statements everywhere (no request data in SQL text; enforced by test); integer-only money and weights |
 | XSS | all output escaped with `e()`; **strict Content-Security-Policy** (`script-src 'self'`, no inline scripts or event handlers, `object-src 'none'`, `frame-ancestors 'self'`, tiles only from the configured map server) |
 | Transport | HTTPS redirect and HSTS in production (`deploy/htaccess.production`, `SecurityHeaders`) |
-| Headers | CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP, `no-store` for signed-in pages, no `X-Powered-By` |
+| Headers | CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` (location allowed for our own pages only, for the landing-page "Show my location" button; camera, microphone, payment and USB blocked), COOP, `no-store` for signed-in pages, no `X-Powered-By` |
 | Files | `app/`, `config/`, `database/`, `storage/`, `tests/`, backups and dotfiles are blocked by `.htaccess`; directory listing off; the deployment package contains no secrets, tests or demo seeder |
 | Secrets | only in `config/*.local.php` (git-ignored, not packaged); test scans tracked files for credential-like strings |
 | Money | append-only ledgers, four-eyes approvals, idempotency keys, row locking, provider callbacks never move money (they trigger a re-check with the provider) |

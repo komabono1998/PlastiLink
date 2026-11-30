@@ -26,9 +26,19 @@ final class HomeController extends Controller
             $targets = null; // database unavailable: page still renders
         }
 
+        // Public hub locations for the landing-page map (active hubs with coordinates only)
+        $hubs = [];
+        try {
+            $hubs = \App\Models\Hub::publicLocations();
+        } catch (\Throwable) {
+            $hubs = [];
+        }
+
         return $this->view('home/index', [
             'title'   => 'Home',
             'targets' => $targets,
+            'hubs'    => $hubs,
+            'map'     => (array) \App\Core\Config::get('app.integrations.maps', []),
         ]);
     }
 }

@@ -39,6 +39,25 @@ final class Hub
         return $scope === null ? $rows : array_intersect_key($rows, array_flip($scope));
     }
 
+    /**
+     * The only hub data shown to the public (landing-page map): active hubs that have coordinates.
+     * No staff, stock, kilograms or money. A hub appears when it is active AND its coordinates are set.
+     * @return list<array{id:int,name:string,area:string,note:string,lat:float,lng:float}>
+     */
+    public static function publicLocations(): array
+    {
+        $rows = Database::connection()->query(
+            "SELECT h.id, h.name, h.address_note, n.name AS area, h.latitude AS lat, h.longitude AS lng
+             FROM collection_hubs h JOIN neighbourhoods n ON n.id = h.neighbourhood_id
+             WHERE h.status = 'active' AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
+             ORDER BY h.name LIMIT 50"
+        )->fetchAll();
+        return array_map(static fn(array $r): array => [
+            'id' => (int) $r['id'], 'name' => (string) $r['name'], 'area' => (string) $r['area'],
+            'note' => (string) ($r['address_note'] ?? ''), 'lat' => round((float) $r['lat'], 6), 'lng' => round((float) $r['lng'], 6),
+        ], $rows);
+    }
+
     public static function nameTaken(string $name, ?int $exceptId = null): bool
     {
         $s = Database::connection()->prepare('SELECT COUNT(*) FROM collection_hubs WHERE name = ? AND id <> ?');

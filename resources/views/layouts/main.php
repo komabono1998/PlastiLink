@@ -40,6 +40,7 @@
       <div class="collapse navbar-collapse" id="nav">
         <ul class="navbar-nav ms-auto align-items-md-center gap-md-2">
           <li class="nav-item"><a class="nav-link" href="<?= e(url('/')) ?>#how-it-works">How it works</a></li>
+          <li class="nav-item"><a class="nav-link" href="<?= e(url('/')) ?>#hubs-map">Find a hub</a></li>
           <li class="nav-item"><a class="nav-link" href="<?= e(url('/')) ?>#targets">Programme targets</a></li>
           <li class="nav-item"><a class="nav-link" href="<?= e(url('/')) ?>#faq">FAQ</a></li>
           <li class="nav-item"><a class="nav-link" href="<?= e(url('/health')) ?>">System status</a></li>
@@ -69,6 +70,7 @@
           <h2 class="h6 text-white">Explore</h2>
           <ul class="list-unstyled small mb-0">
             <li><a href="<?= e(url('/')) ?>#how-it-works">How it works</a></li>
+            <li><a href="<?= e(url('/')) ?>#hubs-map">Find a hub</a></li>
             <li><a href="<?= e(url('/')) ?>#targets">Programme targets</a></li>
             <li><a href="<?= e(url('/')) ?>#faq">FAQ</a></li>
           </ul>

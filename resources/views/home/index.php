@@ -83,6 +83,79 @@ $goalKg = $tg && $tg['kg'] !== null ? number_format((int) $tg['kg']) : null;
   </div>
 </section>
 
+<!-- Find a hub: map, hotspots, nearest hub and live location -->
+<?php
+$hubs = $hubs ?? [];
+$map = $map ?? [];
+$center = $map['center'] ?? [2.7746, 32.2990];
+?>
+<section class="container pb-5" id="hubs-map" aria-labelledby="hubs-h">
+  <div class="row g-4 align-items-end mb-3">
+    <div class="col-lg-8">
+      <span class="land-kicker">Find us</span>
+      <h2 class="h2 fw-bold mb-2" id="hubs-h">Collection hubs in Gulu City</h2>
+      <p class="text-muted mb-0">See where to bring your plastic. Open the map and, if you like, share your location: we will show you the nearest hub and the direct line to it, and update it as you move.</p>
+    </div>
+  </div>
+
+  <div class="row g-4" data-hub-map
+       data-hubs="<?= e(json_encode($hubs, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)) ?>"
+       data-center="<?= e(json_encode($center)) ?>"
+       data-tile="<?= e((string) ($map['tile_url'] ?? '')) ?>"
+       data-attribution="<?= e((string) ($map['attribution'] ?? '')) ?>"
+       data-src="<?= e(asset('vendor/leaflet/leaflet.js')) ?>" data-css="<?= e(asset('vendor/leaflet/leaflet.css')) ?>">
+    <div class="col-lg-4 order-2 order-lg-1">
+      <div class="card hub-panel h-100"><div class="card-body">
+        <h3 class="h6 text-uppercase text-muted fw-bold mb-3" style="letter-spacing:.06em">Hubs</h3>
+        <?php if ($hubs): ?>
+          <ul class="list-unstyled hub-list mb-3" aria-label="Collection hubs">
+            <?php foreach ($hubs as $h): ?>
+              <li><button type="button" class="hub-item" data-hub-id="<?= e($h['id']) ?>">
+                <span class="hub-item-dot" aria-hidden="true"><i class="bi bi-recycle"></i></span>
+                <span class="hub-item-text"><strong><?= e($h['name']) ?></strong><small class="d-block text-muted"><?= e($h['area']) ?><?= $h['note'] !== '' ? ' · ' . e($h['note']) : '' ?></small></span>
+                <span class="hub-item-dist small fw-semibold" data-dist></span>
+              </button></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php else: ?>
+          <p class="small text-muted mb-3"><i class="bi bi-info-circle" aria-hidden="true"></i> Hub locations will be listed here as soon as the first hubs open. The map shows Gulu City centre in the meantime, so you can already find your way around.</p>
+        <?php endif; ?>
+
+        <div class="hub-tracker">
+          <div class="d-grid gap-2">
+            <button class="btn btn-lime" type="button" data-track-start><i class="bi bi-crosshair" aria-hidden="true"></i> Show my location</button>
+            <button class="btn btn-outline-primary" type="button" data-track-stop hidden><i class="bi bi-stop-circle" aria-hidden="true"></i> Stop sharing my location</button>
+          </div>
+          <div class="hub-status small mt-3" data-track-status role="status" aria-live="polite">Your location is only used if you press the button.</div>
+          <div class="hub-route small mt-2" data-route hidden>
+            <div><span class="text-muted" data-route-label>Nearest:</span> <strong data-route-name></strong></div>
+            <div><span class="text-muted">Straight line:</span> <strong data-route-dist></strong> <span class="text-muted" data-route-walk></span></div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <a class="btn btn-sm btn-primary" data-dir-osm href="#" target="_blank" rel="noopener noreferrer"><i class="bi bi-signpost-split" aria-hidden="true"></i> Road directions</a>
+              <a class="btn btn-sm btn-outline-primary" data-dir-google href="#" target="_blank" rel="noopener noreferrer"><i class="bi bi-map" aria-hidden="true"></i> Google Maps</a>
+            </div>
+          </div>
+          <p class="small text-muted mt-3 mb-0"><i class="bi bi-shield-lock" aria-hidden="true"></i> Your location stays in your browser. PlastiLink does not receive or store it. The road-directions buttons open another website only when you press them.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="col-lg-8 order-1 order-lg-2">
+      <div class="hub-map-card">
+        <div class="hub-map-canvas" data-map-canvas role="application" aria-label="Map of Gulu City showing the collection hubs"></div>
+        <div class="hub-map-cover" data-map-cover>
+          <div class="text-center px-3">
+            <i class="bi bi-geo-alt-fill hub-cover-icon" aria-hidden="true"></i>
+            <h3 class="h5 fw-bold mt-2 mb-1">Gulu City map</h3>
+            <p class="small mb-3 hub-cover-text">The street map loads from OpenStreetMap when you press the button.</p>
+            <button class="btn btn-lime btn-lg" type="button" data-map-load><i class="bi bi-map" aria-hidden="true"></i> Open the map</button>
+          </div>
+        </div>
+      </div>
+      <p class="small text-muted mt-2 mb-0">Straight-line distances ignore the roads, which are usually 20 to 40% longer. Use the road-directions button for turn-by-turn directions.</p>
+    </div>
+  </div>
+</section>
 <!-- Dark feature band -->
 <section class="dark-band">
   <div class="container">

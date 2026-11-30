@@ -305,6 +305,172 @@
   }
   function kg(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US') + ' kg'; }
 
+  // Landing page "Find a hub": map with hub hotspots, optional live location, nearest hub and the straight-line route.
+  // The visitor's position is read in the browser only; it is never sent to PlastiLink or stored.
+  var hubRoot = document.querySelector('[data-hub-map]');
+  if (hubRoot) {
+    var hubs = [];
+    try { hubs = JSON.parse(hubRoot.dataset.hubs || '[]'); } catch (e) { hubs = []; }
+    var cityCenter = [2.7746, 32.2990];
+    try { cityCenter = JSON.parse(hubRoot.dataset.center) || cityCenter; } catch (e) { /* keep the default */ }
+    // With no hubs yet, Gulu City centre is the reference point, so the location feature still works.
+    var targets = hubs.length ? hubs : [{ id: 0, name: 'Gulu City centre', area: 'Reference point', note: '', lat: cityCenter[0], lng: cityCenter[1] }];
+    var q = function (sel) { return hubRoot.querySelector(sel); };
+    var cover = q('[data-map-cover]'), canvas = q('[data-map-canvas]'), loadBtn = q('[data-map-load]');
+    var startBtn = q('[data-track-start]'), stopBtn = q('[data-track-stop]'), statusEl = q('[data-track-status]');
+    var routeBox = q('[data-route]'), osmLink = q('[data-dir-osm]'), googleLink = q('[data-dir-google]');
+    var hm = { map: null, markers: {}, user: null, accuracy: null, line: null, watch: null, pos: null, picked: null, fitted: false };
+
+    var setStatus = function (t) { statusEl.textContent = t; };
+    var haversine = function (a, b, c, d) {   // kilometres between two coordinates
+      var rad = Math.PI / 180, dLat = (c - a) * rad, dLng = (d - b) * rad;
+      var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 12742 * Math.asin(Math.sqrt(x));
+    };
+    var fmtDist = function (km) { return km < 1 ? (Math.round(km * 100) * 10) + ' m' : (Math.round(km * 10) / 10).toLocaleString('en-US') + ' km'; };
+    var targetById = function (id) { return targets.filter(function (t) { return String(t.id) === String(id); })[0] || null; };
+    var nearestTarget = function () {
+      var best = null;
+      targets.forEach(function (t) {
+        var d = haversine(hm.pos.lat, hm.pos.lng, t.lat, t.lng);
+        if (!best || d < best.km) best = { t: t, km: d };
+      });
+      return best;
+    };
+    var destination = function () {
+      var near = nearestTarget();
+      var chosen = hm.picked !== null ? targetById(hm.picked) : null;
+      return chosen ? { t: chosen, km: haversine(hm.pos.lat, hm.pos.lng, chosen.lat, chosen.lng), chosen: true } : { t: near.t, km: near.km, chosen: false };
+    };
+    var pinIcon = function (extra) {
+      return window.L.divIcon({ className: 'hub-pin ' + extra, html: '<span class="hub-pin-pulse"></span><span class="hub-pin-dot"></span>', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -16] });
+    };
+
+    var render = function () {
+      hubRoot.querySelectorAll('[data-hub-id]').forEach(function (b) {
+        var t = targetById(b.dataset.hubId);
+        var dEl = b.querySelector('[data-dist]');
+        if (dEl) dEl.textContent = (hm.pos && t) ? fmtDist(haversine(hm.pos.lat, hm.pos.lng, t.lat, t.lng)) : '';
+        b.classList.toggle('is-active', hm.picked !== null && String(hm.picked) === b.dataset.hubId);
+      });
+      if (!hm.pos) { routeBox.hidden = true; return null; }
+      var dest = destination();
+      var far = dest.km > 150;
+      routeBox.hidden = false;
+      q('[data-route-label]').textContent = dest.chosen ? 'Selected:' : 'Nearest:';
+      q('[data-route-name]').textContent = dest.t.name + (hubs.length ? '' : ' (reference point)');
+      q('[data-route-dist]').textContent = fmtDist(dest.km);
+      var walkMin = Math.max(1, Math.round(dest.km * 1.3 / 5 * 60));
+      q('[data-route-walk]').textContent = dest.km * 1.3 <= 15 ? '(about ' + walkMin + ' min on foot, estimated)' : '';
+      osmLink.href = 'https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=' + hm.pos.lat.toFixed(6) + ',' + hm.pos.lng.toFixed(6) + ';' + dest.t.lat + ',' + dest.t.lng;
+      googleLink.href = 'https://www.google.com/maps/dir/?api=1&destination=' + dest.t.lat + ',' + dest.t.lng + '&travelmode=driving';
+      if (hm.map) {
+        var path = [[hm.pos.lat, hm.pos.lng], [dest.t.lat, dest.t.lng]];
+        if (far) { if (hm.line) { hm.map.removeLayer(hm.line); hm.line = null; } }
+        else if (hm.line) { hm.line.setLatLngs(path); }
+        else { hm.line = window.L.polyline(path, { color: '#0B6B57', weight: 4, opacity: 0.9, dashArray: '9 10' }).addTo(hm.map); }
+      }
+      return dest;
+    };
+
+    var buildHubMap = function () {
+      hm.map = window.L.map(canvas, { scrollWheelZoom: false });   // so scrolling the page never gets trapped by the map
+      baseLayer(hubRoot).addTo(hm.map);
+      window.L.control.scale({ imperial: false }).addTo(hm.map);
+      var pts = [];
+      targets.forEach(function (t) {
+        var m = window.L.marker([t.lat, t.lng], { icon: pinIcon(hubs.length ? '' : 'is-reference'), title: t.name, alt: t.name })
+          .bindPopup(popupNode([t.name, t.area + (t.note ? ' · ' + t.note : '')]))
+          .addTo(hm.map);
+        m.on('click', function () { hm.picked = t.id; render(); });
+        hm.markers[t.id] = m;
+        pts.push([t.lat, t.lng]);
+      });
+      if (pts.length > 1) { hm.map.fitBounds(pts, { padding: [50, 50], maxZoom: 15 }); } else { hm.map.setView(pts[0] || cityCenter, 14); }
+      hm.map.once('click', function () { hm.map.scrollWheelZoom.enable(); });
+    };
+    var ensureMap = function (then) {
+      if (hm.map) { then(); return; }
+      loadBtn.disabled = true;
+      withLeaflet(hubRoot.dataset.src, hubRoot.dataset.css, function () {
+        if (!hm.map) { buildHubMap(); }
+        cover.hidden = true;
+        hm.map.invalidateSize();
+        then();
+      });
+    };
+
+    var userIcon = function () {
+      return window.L.divIcon({ className: 'user-pin', html: '<span class="user-pin-pulse"></span><span class="user-pin-dot"></span>', iconSize: [24, 24], iconAnchor: [12, 12] });
+    };
+    var onPosition = function (p) {
+      hm.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy || 0 };
+      var ll = [hm.pos.lat, hm.pos.lng];
+      if (hm.map) {
+        if (!hm.user) {
+          hm.user = window.L.marker(ll, { icon: userIcon(), title: 'You are here', alt: 'You are here', keyboard: false, zIndexOffset: 1000 }).addTo(hm.map).bindTooltip('You are here');
+          hm.accuracy = window.L.circle(ll, { radius: hm.pos.acc, color: '#2f6fdb', weight: 1, fillOpacity: 0.08 }).addTo(hm.map);
+        } else {
+          hm.user.setLatLng(ll);
+          hm.accuracy.setLatLng(ll).setRadius(hm.pos.acc);
+        }
+      }
+      var dest = render();
+      if (dest && dest.km > 150) {
+        setStatus('Live, but you appear to be ' + fmtDist(dest.km) + ' from Gulu, so the map stays on Gulu.');
+      } else {
+        setStatus('Live: following your location (accurate to about ' + Math.max(1, Math.round(hm.pos.acc)) + ' m).');
+        if (hm.map && dest && !hm.fitted) {
+          hm.fitted = true;
+          hm.map.fitBounds([ll, [dest.t.lat, dest.t.lng]], { padding: [60, 60], maxZoom: 16 });
+        }
+      }
+    };
+    var stopTracking = function (message) {
+      if (hm.watch !== null) { navigator.geolocation.clearWatch(hm.watch); hm.watch = null; }
+      if (hm.map) {
+        [hm.user, hm.accuracy, hm.line].forEach(function (l) { if (l) hm.map.removeLayer(l); });
+      }
+      hm.user = hm.accuracy = hm.line = null;
+      hm.pos = null;
+      hm.fitted = false;
+      render();
+      startBtn.hidden = false;
+      stopBtn.hidden = true;
+      setStatus(message || 'Location sharing stopped.');
+    };
+    var onError = function (err) {
+      var msg = err.code === 1 ? 'Location permission was blocked, so we cannot show where you are. You can still pick a hub from the list and use the road-directions buttons.'
+        : err.code === 3 ? 'Finding your location took too long. Check that location is switched on, then try again.'
+        : 'Your location is not available right now. Try again outdoors or with location switched on.';
+      stopTracking(msg);
+    };
+
+    loadBtn.addEventListener('click', function () { ensureMap(function () {}); });
+    startBtn.addEventListener('click', function () {
+      if (!('geolocation' in navigator)) { setStatus('This browser cannot share its location. Pick a hub from the list instead.'); return; }
+      ensureMap(function () {
+        setStatus('Waiting for your permission and a position fix…');
+        startBtn.hidden = true;
+        stopBtn.hidden = false;
+        hm.watch = navigator.geolocation.watchPosition(onPosition, onError, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+      });
+    });
+    stopBtn.addEventListener('click', function () { stopTracking(); });
+    hubRoot.querySelectorAll('[data-hub-id]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = targetById(b.dataset.hubId);
+        if (!t) return;
+        ensureMap(function () {
+          hm.picked = t.id;
+          render();
+          hm.map.setView([t.lat, t.lng], Math.max(hm.map.getZoom(), 15));
+          if (hm.markers[t.id]) hm.markers[t.id].openPopup();
+        });
+      });
+    });
+  }
+
   var mapBtn = document.querySelector('[data-map-toggle]');
   if (mapBtn) {
     var box = document.getElementById('monitor-map');
