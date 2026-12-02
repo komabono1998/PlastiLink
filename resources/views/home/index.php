@@ -65,7 +65,7 @@ $goalKg = $tg && $tg['kg'] !== null ? number_format((int) $tg['kg']) : null;
         <div class="about-tile t2"><img src="<?= e(asset('img/gulu-street.jpg')) ?>" width="760" height="570" loading="lazy" alt="A street junction in Gulu City"><span>In Gulu City</span></div>
         <div class="about-tile t3"><img src="<?= e(asset('img/pet-bales.jpg')) ?>" width="760" height="570" loading="lazy" alt="Stacked bales of compressed plastic bottles"><span>Ready to recycle</span></div>
         <?php if ($goalKg): ?>
-          <div class="about-badge"><small>12-month goal</small><strong><?= e($goalKg) ?></strong><small>kg collected and sold</small></div>
+          <div class="about-badge"><small>Goal by month 12</small><strong><?= e($goalKg) ?></strong><small>kg a year</small></div>
         <?php endif; ?>
       </div>
     </div>
@@ -112,7 +112,7 @@ $center = $map['center'] ?? [2.7746, 32.2990];
             <?php foreach ($hubs as $h): ?>
               <li><button type="button" class="hub-item" data-hub-id="<?= e($h['id']) ?>">
                 <span class="hub-item-dot" aria-hidden="true"><i class="bi bi-recycle"></i></span>
-                <span class="hub-item-text"><strong><?= e($h['name']) ?></strong><small class="d-block text-muted"><?= e($h['area']) ?><?= $h['note'] !== '' ? ' · ' . e($h['note']) : '' ?></small></span>
+                <span class="hub-item-text"><strong><?= e($h['name']) ?></strong><small class="d-block text-muted"><?= e($h['area']) ?><?= $h['note'] !== '' ? ' · ' . e($h['note']) : '' ?></small><?php if ($h['hours'] !== ''): ?><small class="d-block"><i class="bi bi-clock" aria-hidden="true"></i> <?= e($h['hours']) ?></small><?php endif; ?><?php if ($h['phone'] !== ''): ?><small class="d-block"><i class="bi bi-telephone" aria-hidden="true"></i> <?= e($h['phone']) ?></small><?php endif; ?></span>
                 <span class="hub-item-dist small fw-semibold" data-dist></span>
               </button></li>
             <?php endforeach; ?>
@@ -191,13 +191,13 @@ $center = $map['center'] ?? [2.7746, 32.2990];
 <section class="container py-5" id="targets">
   <span class="land-kicker">Our goals</span>
   <h2 class="h2 fw-bold mb-1">Programme targets</h2>
-  <p class="text-muted">12-month goals set in the project plan. Live results will replace these once collections begin.</p>
+  <p class="text-muted">Goals from the project plan, to be reached by month 12. They are targets, not results.</p>
   <?php if ($tg): ?>
     <div class="row g-3">
       <div class="col-6 col-lg-3"><?= component('stat-card', ['icon' => 'people',   'value' => (string) $tg['pickers'],   'label' => 'Registered waste pickers', 'hint' => 'Pilot: ' . $tg['pilot']]) ?></div>
       <div class="col-6 col-lg-3"><?= component('stat-card', ['icon' => 'shop',     'value' => (string) $tg['hubs'],      'label' => 'Collection hubs']) ?></div>
       <div class="col-6 col-lg-3"><?= component('stat-card', ['icon' => 'building', 'value' => (string) $tg['recyclers'], 'label' => 'Recycling companies', 'hint' => 'at least']) ?></div>
-      <div class="col-6 col-lg-3"><?= component('stat-card', ['icon' => 'box-seam', 'value' => number_format((int) $tg['kg']) . ' kg', 'label' => 'Plastic collected and sold']) ?></div>
+      <div class="col-6 col-lg-3"><?= component('stat-card', ['icon' => 'box-seam', 'value' => number_format((int) $tg['kg']) . ' kg', 'label' => 'Plastic sold a year, by month 12']) ?></div>
     </div>
   <?php else: ?>
     <?= component('alert', ['type' => 'warning', 'message' => 'Programme targets are temporarily unavailable.']) ?>

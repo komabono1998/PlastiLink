@@ -73,6 +73,8 @@
             <li><a href="<?= e(url('/')) ?>#hubs-map">Find a hub</a></li>
             <li><a href="<?= e(url('/')) ?>#targets">Programme targets</a></li>
             <li><a href="<?= e(url('/')) ?>#faq">FAQ</a></li>
+            <li><a href="<?= e(url('/about')) ?>">About</a></li>
+            <li><a href="<?= e(url('/contact')) ?>">Contact</a></li>
           </ul>
         </div>
         <div class="col-6 col-md-4">
@@ -86,6 +88,7 @@
       </div>
       <hr class="footer-rule">
       <small class="footer-muted">&copy; <?= e(date('Y')) ?> <?= e(config('app.name')) ?> · Gulu City, Uganda</small>
+      <small class="d-block mt-1"><a href="<?= e(url('/privacy')) ?>">Privacy and data use</a> · <a href="<?= e(url('/terms')) ?>">Terms</a> · <a href="<?= e(url('/data-request')) ?>">Your data</a></small>
     </div>
   </footer>
 

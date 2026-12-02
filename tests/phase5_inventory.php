@@ -88,7 +88,7 @@ foreach ([$hubA, $hubB, $hubC] as $h) {
 $U = fn(string $k): array => User::findById($ids[$k]);
 $saUser = $U('sa');
 $mkPicker = function (string $name, string $phone, int $hub) use ($saUser, $nbId): int {
-    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'consent' => '1'], $saUser);
+    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'consent' => '1', 'age_confirmed' => '1'], $saUser);
     return (int) $r['id'];
 };
 $pkA = $mkPicker('P5 Picker A', '0700066101', $hubA);
@@ -96,7 +96,7 @@ $pkB = $mkPicker('P5 Picker B', '0700066102', $hubB);
 
 // approved recycler (via staff registration) and a pending one
 $rr = App\Services\RecyclerService::registerByStaff(['business_name' => 'P5TEST Recycling', 'contact_person' => 'P5 Rec', 'email' => 'phase5test.rec@example.test', 'phone' => '0700066201',
-    'address' => 'Gulu', 'consent' => '1'], $saUser);
+    'address' => 'Gulu', 'consent' => '1', 'age_confirmed' => '1'], $saUser);
 $recOk = (int) $rr['id'];
 $pu = User::create(['role' => 'recycler', 'full_name' => 'P5 Pending Rec', 'email' => 'phase5test.recp@example.test', 'password' => $PW, 'status' => 'pending']);
 $recPending = Recycler::create(['user_id' => $pu, 'business_name' => 'P5TEST Pending Co', 'registration_number' => null, 'contact_person' => 'P5', 'address' => 'x', 'materials' => 'PET', 'status' => 'pending']);

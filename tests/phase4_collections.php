@@ -96,7 +96,7 @@ Price::create($catId, $hubB, 1000, 'P4TEST price B', $ids['sa']);
 
 $saUser = User::findById($ids['sa']);
 $mk = function (string $name, string $phone, int $hub) use ($saUser, $nbId, $PW): array {
-    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'XY', 'consent' => '1'], $saUser);
+    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'XY', 'consent' => '1', 'age_confirmed' => '1'], $saUser);
     $p = App\Models\Picker::find($r['id']);
     User::updatePassword((int) $p['user_id'], $PW);   // known password, clears the temp-password flag
     return ['pid' => (int) $r['id'], 'uid' => (int) $p['user_id'], 'phone' => $phone];

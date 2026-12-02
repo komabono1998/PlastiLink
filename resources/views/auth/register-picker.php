@@ -14,6 +14,8 @@
         <?= component('field', ['name' => 'password', 'label' => 'Choose a password', 'type' => 'password', 'required' => true, 'attrs' => ['autocomplete' => 'new-password'], 'hint' => 'At least 6 characters.']) ?>
         <?= component('field', ['name' => 'password_confirmation', 'label' => 'Repeat the password', 'type' => 'password', 'required' => true, 'attrs' => ['autocomplete' => 'new-password']]) ?>
         <div class="alert alert-light border small"><?= e($consentText) ?></div>
+        <p class="small mb-2">Read the <a href="<?= e(url('/privacy')) ?>" target="_blank" rel="noopener">data-use agreement</a> and the <a href="<?= e(url('/terms')) ?>" target="_blank" rel="noopener">terms of use</a>.</p>
+        <?= component('field', ['name' => 'age_confirmed', 'type' => 'checkbox', 'label' => 'I am 18 or older', 'required' => true]) ?>
         <?= component('field', ['name' => 'consent', 'type' => 'checkbox', 'label' => 'I have read and agree (data-use agreement)', 'required' => true]) ?>
         <button class="btn btn-primary btn-lg w-100" type="submit">Register</button>
       </form>

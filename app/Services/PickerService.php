@@ -61,7 +61,7 @@ final class PickerService
             User::setMustChange($uid, true);
             User::decide($uid, 'active', (int) $actor['id']);
             $pid = Picker::create(self::row($in, $uid, $hubId, (int) $actor['id']));
-            AuditLog::write('picker.registered', (int) $actor['id'], 'picker', $pid, ['by' => 'staff', 'consent' => self::CONSENT_VERSION]);
+            AuditLog::write('picker.registered', (int) $actor['id'], 'picker', $pid, ['by' => 'staff', 'consent' => self::CONSENT_VERSION, 'adult' => true]);
             return $pid;
         });
 
@@ -163,7 +163,7 @@ final class PickerService
                 'password' => $pw, 'status' => 'pending',
             ]);
             $pid = Picker::create(self::row($in, $uid, $hubId, null));
-            AuditLog::write('picker.self_registered', $uid, 'picker', $pid, ['consent' => self::CONSENT_VERSION]);
+            AuditLog::write('picker.self_registered', $uid, 'picker', $pid, ['consent' => self::CONSENT_VERSION, 'adult' => true]);
             return $pid;
         });
         return ['errors' => [], 'id' => $id];
@@ -257,6 +257,7 @@ final class PickerService
             'neighbourhood_id' => ['Neighbourhood', 'required|int'],
             'national_id'      => ['National ID', 'max:30'],
             'consent'          => ['data-use agreement', 'accepted'],
+            'age_confirmed'    => ['18 or older confirmation', 'accepted'],
         ] + ($public ? [
             'password'              => ['Password', 'required'],
             'password_confirmation' => ['Password confirmation', 'required'],

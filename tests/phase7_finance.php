@@ -116,7 +116,7 @@ foreach ([$hubA, $hubB] as $h) {
 $U = function (string $k) use (&$ids): array { return User::findById($ids[$k]); };
 $saUser = $U('sa');
 $mkPicker = function (string $key, string $name, string $phone, int $hub) use ($saUser, $nbId, $PW, &$ids): int {
-    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1'], $saUser);
+    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1', 'age_confirmed' => '1'], $saUser);
     $p = Picker::find((int) $r['id']);
     User::updatePassword((int) $p['user_id'], $PW);
     $ids[$key] = (int) $p['user_id'];
@@ -124,11 +124,11 @@ $mkPicker = function (string $key, string $name, string $phone, int $hub) use ($
 };
 $pkA = $mkPicker('pkA', 'P7 Picker A', '0700044101', $hubA);
 $pkB = $mkPicker('pkB', 'P7 Picker B', '0700044102', $hubB);
-$rr = RecyclerService::registerByStaff(['business_name' => 'P7TEST Recycling', 'contact_person' => 'P7 Rec', 'email' => 'phase7test.r1@example.test', 'phone' => '0700044201', 'address' => 'Gulu', 'consent' => '1'], $saUser);
+$rr = RecyclerService::registerByStaff(['business_name' => 'P7TEST Recycling', 'contact_person' => 'P7 Rec', 'email' => 'phase7test.r1@example.test', 'phone' => '0700044201', 'address' => 'Gulu', 'consent' => '1', 'age_confirmed' => '1'], $saUser);
 $rec1 = (int) $rr['id'];
 $ids['r1'] = (int) Recycler::find($rec1)['user_id'];
 User::updatePassword($ids['r1'], $PW);
-$rr2 = RecyclerService::registerByStaff(['business_name' => 'P7TEST Other Co', 'contact_person' => 'P7 Rec2', 'email' => 'phase7test.r2@example.test', 'phone' => '0700044202', 'address' => 'Gulu', 'consent' => '1'], $saUser);
+$rr2 = RecyclerService::registerByStaff(['business_name' => 'P7TEST Other Co', 'contact_person' => 'P7 Rec2', 'email' => 'phase7test.r2@example.test', 'phone' => '0700044202', 'address' => 'Gulu', 'consent' => '1', 'age_confirmed' => '1'], $saUser);
 $ids['r2'] = (int) Recycler::find((int) $rr2['id'])['user_id'];
 User::updatePassword($ids['r2'], $PW);
 

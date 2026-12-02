@@ -20,6 +20,8 @@ final class HubService
             'name'             => ['Hub name', 'required|max:120'],
             'neighbourhood_id' => ['Neighbourhood', 'required|int'],
             'address_note'     => ['Address note', 'max:255'],
+            'opening_hours'    => ['Opening hours', 'max:120'],
+            'public_phone'     => ['Public phone number', 'max:20'],
             'status'         => ['Status', 'required|in:active,inactive'],
         ]);
         $name = trim((string) ($in['name'] ?? ''));
@@ -28,6 +30,10 @@ final class HubService
         }
         if (!isset($errors['neighbourhood_id']) && !array_key_exists((int) $in['neighbourhood_id'], Neighbourhood::options())) {
             $errors['neighbourhood_id'] = 'Choose a neighbourhood from the list.';
+        }
+        $publicPhone = trim((string) ($in['public_phone'] ?? ''));
+        if ($publicPhone !== '' && !isset($errors['public_phone']) && !\App\Helpers\Phone::normalize($publicPhone)) {
+            $errors['public_phone'] = 'Enter a valid phone number, or leave it empty.';
         }
         [$lat, $lng, $geoError] = \App\Helpers\Geo::parse((string) ($in['latitude'] ?? ''), (string) ($in['longitude'] ?? ''));
         if ($geoError !== null) {
@@ -40,6 +46,8 @@ final class HubService
         $data = [
             'name' => $name, 'neighbourhood_id' => (int) $in['neighbourhood_id'],
             'address_note' => trim((string) ($in['address_note'] ?? '')) ?: null,
+            'opening_hours' => trim((string) ($in['opening_hours'] ?? '')) ?: null,
+            'public_phone' => $publicPhone === '' ? null : \App\Helpers\Phone::normalize($publicPhone),
             'latitude' => $lat, 'longitude' => $lng,
             'status' => $in['status'],
         ];

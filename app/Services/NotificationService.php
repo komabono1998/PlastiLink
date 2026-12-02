@@ -49,6 +49,9 @@ final class NotificationService
         $adjust = $can('inventory.approve') ? StockAdjustment::pendingCount($scope) : 0;
         $add($adjust > 0, $adjust, 'clipboard-check', 'stock adjustment waiting for approval', 'stock adjustments waiting for approval', '/inventory/adjustments?status=pending', 'Review');
 
+        $requests = ($user['role_slug'] ?? '') === 'super_admin' ? \App\Models\DataRequest::openCount() : 0;
+        $add($requests > 0, $requests, 'shield-lock', 'personal-data request waiting', 'personal-data requests waiting', '/admin/data-requests', 'Open');
+
         return $items;
     }
 

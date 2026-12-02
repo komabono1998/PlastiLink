@@ -66,7 +66,7 @@ $hub = Hub::create(['name' => 'PERFTEST Hub', 'neighbourhood_id' => $nb, 'addres
 Price::create($cat, $hub, 1000, 'PERFTEST', (int) $sa['id']);
 $pickers = [];
 for ($i = 0; $i < 40; $i++) {
-    $r = PickerService::registerByStaff(['full_name' => "Perf Picker $i", 'phone' => '07000900' . str_pad((string) $i, 2, '0', STR_PAD_LEFT), 'neighbourhood_id' => $nb, 'preferred_hub_id' => $hub, 'national_id' => "NINPERF$i", 'consent' => '1'], $sa);
+    $r = PickerService::registerByStaff(['full_name' => "Perf Picker $i", 'phone' => '07000900' . str_pad((string) $i, 2, '0', STR_PAD_LEFT), 'neighbourhood_id' => $nb, 'preferred_hub_id' => $hub, 'national_id' => "NINPERF$i", 'consent' => '1', 'age_confirmed' => '1'], $sa);
     $pickers[] = (int) $r['id'];
 }
 $t0 = microtime(true);

@@ -9,6 +9,8 @@ $v = static fn(string $k) => $editing ? (string) ($hub[$k] ?? '') : null;
     <?= component('field', ['name' => 'neighbourhood_id', 'label' => 'Neighbourhood', 'type' => 'select', 'required' => true,
         'options' => ['' => 'Choose…'] + $neighbourhoods, 'value' => $v('neighbourhood_id')]) ?>
     <?= component('field', ['name' => 'address_note', 'label' => 'Address note', 'value' => $v('address_note'), 'hint' => 'Landmark or directions, for example "Opposite the market".']) ?>
+    <?= component('field', ['name' => 'opening_hours', 'label' => 'Opening hours', 'value' => $v('opening_hours'), 'hint' => 'Shown to the public, for example "Mon to Sat, 8am to 5pm".']) ?>
+    <?= component('field', ['name' => 'public_phone', 'label' => 'Public phone number', 'type' => 'tel', 'value' => $v('public_phone'), 'hint' => 'Shown to everyone on the home page. Use a hub number, not a private one.']) ?>
     <div class="row">
       <div class="col-6"><?= component('field', ['name' => 'latitude', 'label' => 'Latitude', 'value' => $v('latitude'), 'attrs' => ['inputmode' => 'decimal'], 'hint' => 'Optional, for maps']) ?></div>
       <div class="col-6"><?= component('field', ['name' => 'longitude', 'label' => 'Longitude', 'value' => $v('longitude'), 'attrs' => ['inputmode' => 'decimal']]) ?></div>

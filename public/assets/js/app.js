@@ -380,7 +380,7 @@
       var pts = [];
       targets.forEach(function (t) {
         var m = window.L.marker([t.lat, t.lng], { icon: pinIcon(hubs.length ? '' : 'is-reference'), title: t.name, alt: t.name })
-          .bindPopup(popupNode([t.name, t.area + (t.note ? ' · ' + t.note : '')]))
+          .bindPopup(popupNode([t.name, t.area + (t.note ? ' · ' + t.note : ''), t.hours || '', t.phone || ''].filter(Boolean)))
           .addTo(hm.map);
         m.on('click', function () { hm.picked = t.id; render(); });
         hm.markers[t.id] = m;

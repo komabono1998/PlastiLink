@@ -18,6 +18,8 @@ use App\Controllers\PayoutController;
 use App\Controllers\InventoryController;
 use App\Controllers\MarketplaceController;
 use App\Controllers\NotificationController;
+use App\Controllers\DataRequestController;
+use App\Controllers\PageController;
 use App\Controllers\OrderController;
 use App\Controllers\TransferController;
 use App\Controllers\PriceController;
@@ -44,6 +46,12 @@ use App\Middleware\RoleMiddleware;
 // Public
 $router->get('/', [HomeController::class, 'index']);
 $router->get('/health', [HealthController::class, 'index']);
+$router->get('/about', [PageController::class, 'about']);
+$router->get('/contact', [PageController::class, 'contactPage']);
+$router->get('/privacy', [PageController::class, 'privacy']);
+$router->get('/terms', [PageController::class, 'terms']);
+$router->get('/data-request', [PageController::class, 'dataRequestForm']);
+$router->post('/data-request', [PageController::class, 'dataRequestSubmit']);
 
 // Guests only
 $guest = [new GuestMiddleware()];
@@ -223,6 +231,11 @@ $router->post('/recyclers/{id:\d+}/decision', [RecyclerController::class, 'decid
 // Notification bell (JSON): only roles that have something to approve or act on
 $router->get('/notifications', [NotificationController::class, 'index'], [$auth, new AnyPermissionMiddleware(...\App\Services\NotificationService::BELL_PERMISSIONS)]);
 $router->get('/approvals', [ApprovalController::class, 'index'], [$auth, new AnyPermissionMiddleware('pickers.manage', 'recyclers.approve')]);
+
+// Personal-data requests: Super Administrator only
+$dataAdmin = [$auth, new RoleMiddleware('super_admin')];
+$router->get('/admin/data-requests', [DataRequestController::class, 'index'], $dataAdmin);
+$router->post('/admin/data-requests/{id:\d+}', [DataRequestController::class, 'update'], $dataAdmin);
 
 // Role dashboards: every route is protected on the server, not just hidden in the menu.
 $router->get('/admin', [DashboardController::class, 'admin'], [$auth, new RoleMiddleware('super_admin', 'project_manager')]);

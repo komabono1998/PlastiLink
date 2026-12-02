@@ -42,19 +42,20 @@ final class Hub
     /**
      * The only hub data shown to the public (landing-page map): active hubs that have coordinates.
      * No staff, stock, kilograms or money. A hub appears when it is active AND its coordinates are set.
-     * @return list<array{id:int,name:string,area:string,note:string,lat:float,lng:float}>
+     * @return list<array{id:int,name:string,area:string,note:string,hours:string,phone:string,lat:float,lng:float}>
      */
     public static function publicLocations(): array
     {
         $rows = Database::connection()->query(
-            "SELECT h.id, h.name, h.address_note, n.name AS area, h.latitude AS lat, h.longitude AS lng
+            "SELECT h.id, h.name, h.address_note, h.opening_hours, h.public_phone, n.name AS area, h.latitude AS lat, h.longitude AS lng
              FROM collection_hubs h JOIN neighbourhoods n ON n.id = h.neighbourhood_id
              WHERE h.status = 'active' AND h.latitude IS NOT NULL AND h.longitude IS NOT NULL
              ORDER BY h.name LIMIT 50"
         )->fetchAll();
         return array_map(static fn(array $r): array => [
             'id' => (int) $r['id'], 'name' => (string) $r['name'], 'area' => (string) $r['area'],
-            'note' => (string) ($r['address_note'] ?? ''), 'lat' => round((float) $r['lat'], 6), 'lng' => round((float) $r['lng'], 6),
+            'note' => (string) ($r['address_note'] ?? ''),
+            'hours' => (string) ($r['opening_hours'] ?? ''), 'phone' => (string) ($r['public_phone'] ?? ''), 'lat' => round((float) $r['lat'], 6), 'lng' => round((float) $r['lng'], 6),
         ], $rows);
     }
 
@@ -69,8 +70,8 @@ final class Hub
     {
         $pdo = Database::connection();
         $pdo->prepare(
-            'INSERT INTO collection_hubs (name, neighbourhood_id, address_note, latitude, longitude, status) VALUES (?, ?, ?, ?, ?, ?)'
-        )->execute([$d['name'], $d['neighbourhood_id'], $d['address_note'], $d['latitude'], $d['longitude'], $d['status']]);
+            'INSERT INTO collection_hubs (name, neighbourhood_id, address_note, opening_hours, public_phone, latitude, longitude, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        )->execute([$d['name'], $d['neighbourhood_id'], $d['address_note'], $d['opening_hours'] ?? null, $d['public_phone'] ?? null, $d['latitude'], $d['longitude'], $d['status']]);
         $id = (int) $pdo->lastInsertId();
         $pdo->prepare('UPDATE collection_hubs SET code = ? WHERE id = ?')->execute(['HUB-' . str_pad((string) $id, 3, '0', STR_PAD_LEFT), $id]);
         return $id;
@@ -79,8 +80,8 @@ final class Hub
     public static function update(int $id, array $d): void
     {
         Database::connection()->prepare(
-            'UPDATE collection_hubs SET name = ?, neighbourhood_id = ?, address_note = ?, latitude = ?, longitude = ?, status = ? WHERE id = ?'
-        )->execute([$d['name'], $d['neighbourhood_id'], $d['address_note'], $d['latitude'], $d['longitude'], $d['status'], $id]);
+            'UPDATE collection_hubs SET name = ?, neighbourhood_id = ?, address_note = ?, opening_hours = ?, public_phone = ?, latitude = ?, longitude = ?, status = ? WHERE id = ?'
+        )->execute([$d['name'], $d['neighbourhood_id'], $d['address_note'], $d['opening_hours'] ?? null, $d['public_phone'] ?? null, $d['latitude'], $d['longitude'], $d['status'], $id]);
     }
 
     public static function staff(int $hubId): array

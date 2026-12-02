@@ -12,6 +12,8 @@ return [
     'debug'    => false,                 // NEVER true in production
     'timezone' => 'Africa/Kampala',
     'currency' => 'UGX',
+    // Public contact details shown on the About, Contact and Privacy pages. Empty ones are left out. Set them in .env (CONTACT_*).
+    'contact'  => ['name' => '', 'phone' => '', 'whatsapp' => '', 'email' => '', 'address' => '', 'hours' => ''],
     'locale'   => 'en_UG',
     'url'      => '',                    // e.g. https://plastilink.example (set in production; used in emailed links)
     'mail'     => ['driver' => 'log'],   // log = write to storage/logs/outbox.log (no real delivery yet)

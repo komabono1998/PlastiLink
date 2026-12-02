@@ -100,7 +100,7 @@ Hub::assign($hub, $ids['hm'], 'manager');
 Hub::assign($hub, $ids['ho'], 'operator');
 Price::create($catId, $hub, 1000, 'P11JTEST price', $ids['sa']);
 $sa = User::findById($ids['sa']);
-$rr = RecyclerService::registerByStaff(['business_name' => 'P11JTEST Recycling', 'contact_person' => 'J Rec', 'email' => 'phase11j.rec@example.test', 'phone' => '0700080201', 'address' => 'Gulu', 'consent' => '1'], $sa);
+$rr = RecyclerService::registerByStaff(['business_name' => 'P11JTEST Recycling', 'contact_person' => 'J Rec', 'email' => 'phase11j.rec@example.test', 'phone' => '0700080201', 'address' => 'Gulu', 'consent' => '1', 'age_confirmed' => '1'], $sa);
 $recId = (int) $rr['id'];
 $ids['rec'] = (int) \App\Models\Recycler::find($recId)['user_id'];
 User::updatePassword($ids['rec'], $PW);
@@ -117,7 +117,7 @@ $txt = fn(array $c, array $r) => strip_tags(follow($c, $r)['body']);
 $pk = newClient();
 $page = req($pk, 'GET', '/register');
 $r = req($pk, 'POST', '/register', ['_csrf' => csrfFrom($page['body']), 'full_name' => 'Journey Picker', 'phone' => '0700080101', 'neighbourhood_id' => (string) $nbId, 'preferred_hub_id' => (string) $hub,
-    'national_id' => 'NIN-JOURNEY-1', 'password' => 'Journey!Pass2026', 'password_confirmation' => 'Journey!Pass2026', 'consent' => '1']);
+    'national_id' => 'NIN-JOURNEY-1', 'password' => 'Journey!Pass2026', 'password_confirmation' => 'Journey!Pass2026', 'consent' => '1', 'age_confirmed' => '1']);
 $row = $pdo->query("SELECT u.id AS uid, u.status, p.id AS pid FROM users u JOIN pickers p ON p.user_id = u.id WHERE u.phone_e164 = '+256700080101'")->fetch();
 check('1. A picker registers on the public form: the account is created as PENDING', $r['status'] === 303 && $row && $row['status'] === 'pending');
 $pid = (int) $row['pid'];

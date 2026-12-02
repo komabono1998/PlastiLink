@@ -137,6 +137,7 @@ final class DashboardController extends Controller
             ['/recyclers', 'building', 'Recyclers', $can('recyclers.approve', 'recyclers.manage'), false],
             ['/neighbourhoods', 'geo-alt', 'Neighbourhoods', $can('neighbourhoods.manage'), false],
             ['/admin/audit', 'journal-text', 'Audit trail', $can('audit.view'), false],
+            ['/admin/data-requests', 'shield-lock', 'Data requests', $user['role_slug'] === 'super_admin', false],
             ['/account/password', 'key', 'Change password', true, false],
         ];
         $items = [];

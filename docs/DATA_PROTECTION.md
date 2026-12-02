@@ -38,3 +38,14 @@
 - **Hub locations are public.** The home page lists every hub that is **active and has coordinates**, with its name, neighbourhood, address note and map position. Nothing else about a hub (staff, stock, kilograms, money, status) is published. To keep a hub off the public map, leave its coordinates empty or mark it inactive.
 - **A visitor's location is not collected.** The "Show my location" button uses the browser's own Geolocation feature, after the browser asks the visitor. The position is used only in the visitor's browser to find the nearest hub and draw the line; it is never sent to PlastiLink, never stored, and the code is tested not to use `fetch`, `XMLHttpRequest`, cookies or local storage.
 - **Third parties, only on a click.** The street map tiles come from OpenStreetMap after the visitor presses "Open the map" (the tile server sees the visitor's IP address and the part of the map being viewed). The road-directions buttons open openstreetmap.org or Google Maps, with the visitor's position only in the link they chose to open.
+
+## Personal-data requests (see, correct, delete)
+
+Anyone can send a request at `/data-request`; staff can also write one for a picker who asks at a hub. The Super Administrator sees them under **Data requests** (and in the notification bell).
+
+1. Open the request and set it to **In progress**.
+2. Call the phone number **already on the account** (not only the number typed in the request) and confirm who the person is. If you cannot, set **Refused** and say why.
+3. **See:** give them their details and sales history, in person or read out. **Correct:** edit the picker or recycler record. **Delete:** suspend the account and clear optional details (national ID, address, notes); do not delete sales or payment records.
+4. Set **Completed** with a short note of what was done. Every step is in the audit trail.
+
+The privacy and terms pages are plain-language drafts written from how the software works. Have a legal adviser check them against the Data Protection and Privacy Act, 2019, and update them when practices change (for example when SMS or mobile money is switched on).

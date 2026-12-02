@@ -170,7 +170,7 @@ Price::create($catId, $hubA, 1000, 'P9TEST price', $ids['sa']);
 $U = function (string $k) use (&$ids): array { return User::findById($ids[$k]); };
 $sa = $U('sa'); $pm = $U('pm');
 $mkPicker = function (string $key, string $name, string $phone) use ($sa, $nbId, $PW, &$ids, $hubA): int {
-    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1'], $sa);
+    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1', 'age_confirmed' => '1'], $sa);
     $p = Picker::find((int) $r['id']);
     User::updatePassword((int) $p['user_id'], $PW);
     $ids[$key] = (int) $p['user_id'];
@@ -278,7 +278,7 @@ check('Approving a collection queues one SMS for the picker with the reference, 
     && (bool) $pdo->query("SELECT 1 FROM sms_outbox WHERE event = 'collection_approved' AND user_id = {$ids['pkM']} AND body LIKE '%20 kg%20,000%' AND recipient = '+256770055101'")->fetchColumn());
 $msgs = implode(' ', $pdo->query("SELECT body FROM sms_outbox WHERE user_id IN ({$ids['pkM']}, {$ids['pkA']}, {$ids['pkQ']})")->fetchAll(PDO::FETCH_COLUMN));
 check('Messages never contain national IDs or other people\'s numbers', !preg_match('/NIN\d{6}ZZ|\+256700055103|0700055103/', $msgs));
-$pend = PickerService::registerByStaff(['full_name' => 'P9 Pending', 'phone' => '0700055104', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'national_id' => 'NIN055104ZZ', 'consent' => '1'], $sa);
+$pend = PickerService::registerByStaff(['full_name' => 'P9 Pending', 'phone' => '0700055104', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'national_id' => 'NIN055104ZZ', 'consent' => '1', 'age_confirmed' => '1'], $sa);
 $pendUser = (int) Picker::find((int) $pend['id'])['user_id'];
 $pdo->exec("UPDATE users SET status = 'pending' WHERE id = $pendUser");
 PickerService::decide((int) $pend['id'], 'approve', null, $sa);

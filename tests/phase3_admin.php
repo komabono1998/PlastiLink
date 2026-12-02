@@ -229,7 +229,7 @@ check('Super admin sees both hubs', str_contains(req($sa, 'GET', '/hubs')['body'
 
 // ---------------------------------------------------------------- picker registration by staff
 $form = '/pickers/register';
-$data = ['full_name' => 'P3 Staff Picker', 'phone' => '0700088201', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'national_id' => 'cm12345678abc', 'consent' => '1'];
+$data = ['full_name' => 'P3 Staff Picker', 'phone' => '0700088201', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'national_id' => 'cm12345678abc', 'consent' => '1', 'age_confirmed' => '1'];
 $r = postVia($hoA, $form, '/pickers', ['preferred_hub_id' => $hubB] + $data);
 check('Hub operator cannot register a picker for another hub', str_contains(strip_tags(follow($hoA, $r)['body']), 'only register pickers for your own hub'));
 $r = postVia($hoA, $form, '/pickers', ['preferred_hub_id' => ''] + $data);
@@ -261,7 +261,7 @@ $r = postVia($pc, '/account/password', '/account/password', ['current_password' 
 check('Picker may use a 6-character password', loc($r) === '/picker' && req($pc, 'GET', '/picker')['status'] === 200);
 
 // a picker at hub B (made by the super admin through the service)
-$resB = PickerService::registerByStaff(['full_name' => 'P3 Other Hub Picker', 'phone' => '0700088202', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubB, 'consent' => '1'], User::findById($staff['sa']) + ['role_slug' => 'super_admin']);
+$resB = PickerService::registerByStaff(['full_name' => 'P3 Other Hub Picker', 'phone' => '0700088202', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubB, 'consent' => '1', 'age_confirmed' => '1'], User::findById($staff['sa']) + ['role_slug' => 'super_admin']);
 $pickB = (int) ($resB['id'] ?? 0);
 check('Super admin can register a picker for any hub', $pickB > 0, json_encode($resB['errors']));
 $list = req($hoA, 'GET', '/pickers')['body'];
@@ -281,7 +281,7 @@ check('User text is escaped (XSS)', str_contains($xssPage, '&lt;script&gt;alert(
 // ---------------------------------------------------------------- public picker registration + approval
 $pub = newClient();
 check('Public picker registration page opens', req($pub, 'GET', '/register')['status'] === 200);
-$pdata = ['full_name' => 'P3 Public Picker', 'phone' => '0700088301', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'password' => 'secret77', 'password_confirmation' => 'secret77', 'consent' => '1'];
+$pdata = ['full_name' => 'P3 Public Picker', 'phone' => '0700088301', 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hubA, 'password' => 'secret77', 'password_confirmation' => 'secret77', 'consent' => '1', 'age_confirmed' => '1'];
 $r = postVia($pub, '/register', '/register', ['password_confirmation' => 'different'] + $pdata);
 check('Password confirmation must match', str_contains(strip_tags(follow($pub, $r)['body']), 'do not match'));
 $r = postVia($pub, '/register', '/register', ['password' => '123', 'password_confirmation' => '123'] + $pdata);
@@ -362,7 +362,7 @@ check('Public registration is throttled per IP (max 5/hour)', $blocked && $made 
 
 // ---------------------------------------------------------------- recyclers
 $rec = ['business_name' => 'P3TEST Plastics Ltd', 'registration_number' => 'URSB-123', 'contact_person' => 'P3 Contact', 'email' => 'phase3test.recycler@example.test',
-        'phone' => '0700088401', 'address' => 'Plot 1, Gulu', 'materials' => 'PET bottles', 'password' => 'Recycle-Pass-1', 'password_confirmation' => 'Recycle-Pass-1', 'consent' => '1'];
+        'phone' => '0700088401', 'address' => 'Plot 1, Gulu', 'materials' => 'PET bottles', 'password' => 'Recycle-Pass-1', 'password_confirmation' => 'Recycle-Pass-1', 'consent' => '1', 'age_confirmed' => '1'];
 $pubR = newClient();
 check('Public recycler registration page opens', req($pubR, 'GET', '/register/recycler')['status'] === 200);
 // the throttle above may already apply to this IP: clear this test's registration audit rows
@@ -398,7 +398,7 @@ check('Cannot approve an already approved recycler', str_contains(strip_tags(fol
 $r = postVia($pm, '/recyclers/create', '/recyclers', $rec);   // same email and phone as the recycler registered above
 $t = strip_tags(follow($pm, $r)['body']);
 check('Duplicate email and phone refused on staff-registered recycler', str_contains($t, 'email address is already registered') && str_contains($t, 'phone number is already registered'));
-$r = postVia($pm, '/recyclers/create', '/recyclers', ['business_name' => 'P3TEST Staff Recycler', 'email' => 'phase3test.staffrec@example.test', 'phone' => '0700088402', 'contact_person' => 'P3 Staff Contact', 'address' => 'Gulu', 'consent' => '1']);
+$r = postVia($pm, '/recyclers/create', '/recyclers', ['business_name' => 'P3TEST Staff Recycler', 'email' => 'phase3test.staffrec@example.test', 'phone' => '0700088402', 'contact_person' => 'P3 Staff Contact', 'address' => 'Gulu', 'consent' => '1', 'age_confirmed' => '1']);
 check('Staff register an approved recycler with a one-time temporary password', preg_match('#^/recyclers/(\d+)$#', loc($r), $m) === 1
     && preg_match('#font-monospace user-select-all">([A-Za-z0-9]{10})<#', follow($pm, $r)['body']) === 1
     && $pdo->query('SELECT status FROM recyclers WHERE id = ' . (int) $m[1])->fetchColumn() === 'approved');

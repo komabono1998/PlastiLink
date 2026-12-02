@@ -98,7 +98,7 @@ $saUser = $U('sa');
 
 $mkRec = function (string $key, string $name, string $phone, string $status = 'approved') use ($saUser, $PW, &$ids): int {
     if ($status === 'approved') {
-        $r = RecyclerService::registerByStaff(['business_name' => $name, 'contact_person' => "$name contact", 'email' => "phase6test.$key@example.test", 'phone' => $phone, 'address' => 'Gulu', 'consent' => '1'], $saUser);
+        $r = RecyclerService::registerByStaff(['business_name' => $name, 'contact_person' => "$name contact", 'email' => "phase6test.$key@example.test", 'phone' => $phone, 'address' => 'Gulu', 'consent' => '1', 'age_confirmed' => '1'], $saUser);
         $rec = Recycler::find((int) $r['id']);
         User::updatePassword((int) $rec['user_id'], $PW);
         $ids[$key] = (int) $rec['user_id'];
@@ -114,7 +114,7 @@ $rec3 = $mkRec('r3', 'P6TEST Pending Co', '0700055103', 'pending');
 $rec4 = $mkRec('r4', 'P6TEST Recycler Four', '0700055104');
 
 $mkPicker = function (string $name, string $phone, int $hub) use ($saUser, $nbId): int {
-    return (int) PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'consent' => '1'], $saUser)['id'];
+    return (int) PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'consent' => '1', 'age_confirmed' => '1'], $saUser)['id'];
 };
 $pkA = $mkPicker('P6 Picker A', '0700055201', $hubA);
 $pkB = $mkPicker('P6 Picker B', '0700055202', $hubB);

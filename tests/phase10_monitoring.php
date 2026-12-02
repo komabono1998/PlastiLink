@@ -99,7 +99,7 @@ foreach ([$hubA, $hubB] as $h) {
 $U = function (string $k) use (&$ids): array { return User::findById($ids[$k]); };
 $sa = $U('sa'); $pm = $U('pm'); $hmA = $U('hmA'); $hoA = $U('hoA'); $hmB = $U('hmB');
 $mkPicker = function (string $key, string $name, string $phone, int $hub, int $nb) use ($sa, $PW, &$ids): int {
-    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nb, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1'], $sa);
+    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nb, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1', 'age_confirmed' => '1'], $sa);
     $p = Picker::find((int) $r['id']);
     User::updatePassword((int) $p['user_id'], $PW);
     $ids[$key] = (int) $p['user_id'];
@@ -118,7 +118,7 @@ $cA1 = $mkCol($hubA, $pkA, '20', 'hoA', 'hmA');
 $cA2 = $mkCol($hubA, $pkA, '10', 'hoA', 'hmA');
 $cB1 = $mkCol($hubB, $pkB, '15', 'hoB', 'hmB');
 check('Setup: three collections approved in two neighbourhoods', $cA1 > 0 && $cA2 > 0 && $cB1 > 0);
-$rr = RecyclerService::registerByStaff(['business_name' => 'P10TEST Recycling Ltd', 'contact_person' => 'P10 Rec', 'email' => 'phase10test.r1@example.test', 'phone' => '0700060201', 'address' => 'Gulu Industrial Area', 'consent' => '1'], $sa);
+$rr = RecyclerService::registerByStaff(['business_name' => 'P10TEST Recycling Ltd', 'contact_person' => 'P10 Rec', 'email' => 'phase10test.r1@example.test', 'phone' => '0700060201', 'address' => 'Gulu Industrial Area', 'consent' => '1', 'age_confirmed' => '1'], $sa);
 $recId = (int) $rr['id'];
 
 $near = fn($x, $y) => abs((float) $x - (float) $y) < 0.005;

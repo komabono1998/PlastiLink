@@ -136,7 +136,7 @@ foreach ([$hubA, $hubB] as $h) {
 $U = function (string $k) use (&$ids): array { return User::findById($ids[$k]); };
 $saUser = $U('sa');
 $mkPicker = function (string $key, string $name, string $phone, int $hub) use ($saUser, $nbId, $PW, &$ids): int {
-    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1'], $saUser);
+    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1', 'age_confirmed' => '1'], $saUser);
     $p = Picker::find((int) $r['id']);
     User::updatePassword((int) $p['user_id'], $PW);
     $ids[$key] = (int) $p['user_id'];

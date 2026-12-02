@@ -153,7 +153,7 @@ foreach ([$hubA, $hubB] as $h) {
 $U = fn(string $k) => User::findById($ids[$k]);
 $sa = $U('sa');
 $mkPicker = function (string $key, string $name, string $phone, int $hub) use ($sa, $nbId, $PW, &$ids): int {
-    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1'], $sa);
+    $r = PickerService::registerByStaff(['full_name' => $name, 'phone' => $phone, 'neighbourhood_id' => $nbId, 'preferred_hub_id' => $hub, 'national_id' => 'NIN' . substr($phone, -6) . 'ZZ', 'consent' => '1', 'age_confirmed' => '1'], $sa);
     $p = Picker::find((int) $r['id']);
     User::updatePassword((int) $p['user_id'], $PW);
     $ids[$key] = (int) $p['user_id'];
@@ -161,7 +161,7 @@ $mkPicker = function (string $key, string $name, string $phone, int $hub) use ($
 };
 $pkA = $mkPicker('pkA', 'P11 Picker A', '0700070101', $hubA);
 $pkB = $mkPicker('pkB', 'P11 Picker B', '0700070102', $hubB);
-$rr = RecyclerService::registerByStaff(['business_name' => 'P11TEST Recycling', 'contact_person' => 'P11 Rec', 'email' => 'phase11test.r1@example.test', 'phone' => '0700070201', 'address' => 'Gulu', 'consent' => '1'], $sa);
+$rr = RecyclerService::registerByStaff(['business_name' => 'P11TEST Recycling', 'contact_person' => 'P11 Rec', 'email' => 'phase11test.r1@example.test', 'phone' => '0700070201', 'address' => 'Gulu', 'consent' => '1', 'age_confirmed' => '1'], $sa);
 $ids['r1'] = (int) \App\Models\Recycler::find((int) $rr['id'])['user_id'];
 User::updatePassword($ids['r1'], $PW);
 $tok = fn() => bin2hex(random_bytes(16));
@@ -222,7 +222,8 @@ $fill = function (string $pattern): string {
     return (string) preg_replace('#\{\w+\}#', 'x', (string) $p);
 };
 
-$publicAllowed = ['GET /', 'GET /health', 'GET /styleguide', 'POST /webhooks/mtn/{token}', 'POST /webhooks/airtel/{token}', 'POST /webhooks/sms/{token}', 'POST /ussd/{token}'];
+$publicAllowed = ['GET /', 'GET /health', 'GET /styleguide', 'POST /webhooks/mtn/{token}', 'POST /webhooks/airtel/{token}', 'POST /webhooks/sms/{token}', 'POST /ussd/{token}',
+    'GET /about', 'GET /contact', 'GET /privacy', 'GET /terms', 'GET /data-request', 'POST /data-request'];   // information pages and the personal-data request form (CSRF + rate limit)
 $unknownPublic = [];
 $classified = [];
 foreach ($routes as $r) {
@@ -474,7 +475,7 @@ foreach ($sqli as $p) {
 }
 check('SQL injection payloads in the login and password-reset forms are handled as plain text', !$formBad, implode('; ', $formBad));
 check('Nothing was dropped or inserted by the probes (users table intact, same row count)', (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() === $users0 && (int) $pdo->query("SELECT COUNT(*) FROM users WHERE email LIKE '%UNION%' OR full_name LIKE '%DROP TABLE%'")->fetchColumn() === 0);
-$regIn = ['full_name' => "P11 Reg'; DROP TABLE users;--", 'phone' => '0700070301', 'neighbourhood_id' => (string) $nbId, 'national_id' => "NIN' OR '1'='1", 'consent' => '1', 'password' => 'Reg!Strong#Pass1', 'password_confirmation' => 'Reg!Strong#Pass1'];
+$regIn = ['full_name' => "P11 Reg'; DROP TABLE users;--", 'phone' => '0700070301', 'neighbourhood_id' => (string) $nbId, 'national_id' => "NIN' OR '1'='1", 'consent' => '1', 'age_confirmed' => '1', 'password' => 'Reg!Strong#Pass1', 'password_confirmation' => 'Reg!Strong#Pass1'];
 $rg = newClient();
 $pg = req($rg, 'GET', '/register');
 req($rg, 'POST', '/register', ['_csrf' => csrfFrom($pg['body'])] + $regIn);
@@ -484,7 +485,7 @@ check('Hostile text in the public registration form is stored as text, never exe
 $xHub = Hub::create(['name' => 'P11TEST ' . $XSS, 'neighbourhood_id' => $nbId, 'address_note' => $XSS, 'latitude' => null, 'longitude' => null, 'status' => 'active']);
 $xNb = Neighbourhood::create('P11TEST ' . $XSS);
 $xCol = $mkCol($hubA, $pkA, '5', 'hoA', 'hmA', $XSS);
-$xRec = RecyclerService::registerByStaff(['business_name' => 'P11TEST ' . $XSS, 'contact_person' => $XSS, 'email' => 'phase11test.r2@example.test', 'phone' => '0700070202', 'address' => $XSS, 'consent' => '1'], $sa);
+$xRec = RecyclerService::registerByStaff(['business_name' => 'P11TEST ' . $XSS, 'contact_person' => $XSS, 'email' => 'phase11test.r2@example.test', 'phone' => '0700070202', 'address' => $XSS, 'consent' => '1', 'age_confirmed' => '1'], $sa);
 $ids['xuser'] = User::create(['role' => 'hub_operator', 'full_name' => $XSS, 'email' => 'phase11test.xss@example.test', 'password' => $PW, 'status' => 'active']);
 $pdo->prepare('UPDATE price_lists SET note = ? WHERE hub_id = ?')->execute(['P11TEST ' . $XSS, $hubA]);
 \App\Models\AuditLog::write('p11.xss_probe', $ids['sa'], 'hub', $xHub, ['note' => $XSS]);
@@ -592,7 +593,7 @@ check('Open redirect: a hostile "back" target never sends the browser off-site o
 $mc = newClient();
 $pg = req($mc, 'GET', '/register');
 $regEmail = 'phase11reg.mass@example.test';
-req($mc, 'POST', '/register', ['_csrf' => csrfFrom($pg['body']), 'full_name' => 'P11 Mass Assign', 'phone' => '0700070302', 'neighbourhood_id' => (string) $nbId, 'national_id' => 'NINMASS11', 'consent' => '1',
+req($mc, 'POST', '/register', ['_csrf' => csrfFrom($pg['body']), 'full_name' => 'P11 Mass Assign', 'phone' => '0700070302', 'neighbourhood_id' => (string) $nbId, 'national_id' => 'NINMASS11', 'consent' => '1', 'age_confirmed' => '1',
     'password' => 'Mass!Assign#Pass9', 'password_confirmation' => 'Mass!Assign#Pass9', 'role' => 'super_admin', 'role_id' => '1', 'status' => 'active', 'must_change_password' => '0', 'email' => $regEmail, 'user_id' => '1', 'account_status' => 'active']);
 $row = $pdo->query("SELECT r.slug, u.status FROM users u JOIN roles r ON r.id = u.role_id WHERE u.phone_e164 = '+256700070302'")->fetch();
 check('Mass assignment: extra fields (role, status, role_id) sent with a public registration are ignored: the account is a pending waste picker', $row && $row['slug'] === 'waste_picker' && $row['status'] === 'pending', json_encode($row));

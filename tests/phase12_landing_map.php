@@ -49,7 +49,7 @@ $names = array_column($pub, 'name');
 check('Public hub list holds the active hub that has coordinates', in_array('P12TEST Visible Hub', $names, true));
 check('Inactive hubs and hubs without coordinates are never published', !in_array('P12TEST Inactive Hub', $names, true) && !in_array('P12TEST No Coordinates Hub', $names, true));
 check('Each public hub exposes only id, name, area, note and coordinates (no staff, stock, kilograms, money or status)',
-    !array_filter($pub, static fn($h) => array_keys($h) !== ['id', 'name', 'area', 'note', 'lat', 'lng']));
+    !array_filter($pub, static fn($h) => array_keys($h) !== ['id', 'name', 'area', 'note', 'hours', 'phone', 'lat', 'lng']));
 check('Coordinates are numbers inside Uganda', !array_filter($pub, static fn($h) => !is_float($h['lat']) || !is_float($h['lng']) || $h['lat'] < -1.5 || $h['lat'] > 4.3 || $h['lng'] < 29.5 || $h['lng'] > 35.1));
 
 // ---- the page

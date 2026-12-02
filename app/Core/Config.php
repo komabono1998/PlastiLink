@@ -61,6 +61,12 @@ final class Config
         'AIRTEL_PUBLIC_KEY'     => ['app.integrations.momo.airtel.public_key', 'string'],
         'AIRTEL_CALLBACK_URL'   => ['app.integrations.momo.airtel.callback_url', 'string'],
         'MAP_TILE_URL'          => ['app.integrations.maps.tile_url', 'string'],
+        'CONTACT_NAME'          => ['app.contact.name', 'string'],
+        'CONTACT_PHONE'         => ['app.contact.phone', 'string'],
+        'CONTACT_WHATSAPP'      => ['app.contact.whatsapp', 'string'],
+        'CONTACT_EMAIL'         => ['app.contact.email', 'string'],
+        'CONTACT_ADDRESS'       => ['app.contact.address', 'string'],
+        'CONTACT_HOURS'         => ['app.contact.hours', 'string'],
     ];
 
     public static function load(string $dir): void
