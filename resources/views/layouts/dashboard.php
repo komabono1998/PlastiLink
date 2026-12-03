@@ -76,10 +76,10 @@ $nav = $nav ?? [];
             </ul>
           </div>
           <?php endif; ?>
-          <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(trim((string) $authUser['full_name']), 0, 1))) ?></span>
+          <span class="avatar d-none d-sm-inline-flex" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(trim((string) $authUser['full_name']), 0, 1))) ?></span>
           <form method="post" action="<?= e(url('/logout')) ?>" class="m-0">
             <?= csrf_field() ?>
-            <button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+            <button class="btn btn-outline-primary btn-sm" type="submit" aria-label="Sign out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="d-none d-sm-inline"> Sign out</span></button>
           </form>
         <?php else: ?>
           <a class="btn btn-outline-primary btn-sm" href="<?= e(url('/')) ?>"><i class="bi bi-house"></i> Home</a>
@@ -90,11 +90,11 @@ $nav = $nav ?? [];
   </div>
 </div>
 
-<?php if (count($nav) > 1): ?>
-<!-- Phone navigation bar: the first few menu items plus the full menu -->
+<?php if (count($nav) > 1 && auth_user()): ?>
+<!-- Phone navigation bar: what this role does most, plus the full menu -->
 <nav class="bottom-nav d-lg-none" aria-label="Quick navigation">
-  <?php foreach (array_slice($nav, 0, 4) as $item): ?>
-    <a class="bn-item<?= !empty($item['active']) ? ' active' : '' ?>" href="<?= e($item['href']) ?>"<?= !empty($item['active']) ? ' aria-current="page"' : '' ?>><i class="bi bi-<?= e($item['icon']) ?>" aria-hidden="true"></i><span><?= e($item['label']) ?></span></a>
+  <?php foreach (\App\Helpers\PhoneMenu::build($nav, (string) auth_user()['role_slug'], can('collections.record'), \App\Core\Request::capture()->path) as $item): ?>
+    <a class="bn-item<?= $item['main'] ? ' bn-main' : '' ?><?= $item['active'] ? ' active' : '' ?>" href="<?= e($item['href']) ?>"<?= $item['active'] ? ' aria-current="page"' : '' ?>><i class="bi bi-<?= e($item['icon']) ?>" aria-hidden="true"></i><span><?= e($item['label']) ?></span></a>
   <?php endforeach; ?>
   <button class="bn-item" type="button" data-sidebar-toggle aria-label="Open full menu"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span>Menu</span></button>
 </nav>

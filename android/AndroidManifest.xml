@@ -3,6 +3,10 @@
     package="org.plastilink.app">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only for "Find a hub"; Android asks the user the first time. The app works without it. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:label="PlastiLink"

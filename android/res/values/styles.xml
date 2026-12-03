@@ -4,6 +4,7 @@
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">#086B52</item>
         <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowBackground">#0E261E</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:colorAccent">#9BD13D</item>
     </style>
 </resources>

@@ -560,7 +560,10 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-confirm], [data-print]') : null;
     if (!t) return;
-    if (t.hasAttribute('data-print')) { window.print(); return; }
+    if (t.hasAttribute('data-print')) {
+      if (navigator.userAgent.indexOf('PlastiLinkApp/') !== -1) { window.location.href = 'plastilink-print:page'; } else { window.print(); }
+      return;
+    }
     if (t.tagName !== 'FORM' && !window.confirm(t.dataset.confirm)) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
 

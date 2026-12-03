@@ -307,7 +307,22 @@ a, button, .btn, .nav-link { touch-action: manipulation; -webkit-tap-highlight-c
   .dash-topbar { position: sticky; top: 0; z-index: 1020; padding-top: max(.5rem, env(safe-area-inset-top)) !important; }
   .sidebar { padding-top: env(safe-area-inset-top); }
 }
-@media print { .bottom-nav { display: none !important; } }
+@media print { .bottom-nav, .action-tiles { display: none !important; } }
+
+/* Main action in the phone menu */
+.bn-main { color: var(--pl-primary); }
+.bn-main .bi { background: var(--pl-primary); color: #fff; border-radius: 50%; width: 2.9rem; height: 2.9rem; display: grid; place-items: center;
+  margin-top: -1.4rem; border: 4px solid #fff; box-sizing: content-box; box-shadow: 0 4px 10px rgba(14,38,30,.2); }
+.bn-main.active .bi { background: var(--pl-primary); padding: 0; }
+
+/* Large quick actions on home screens */
+.action-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+@media (min-width: 768px) { .action-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.action-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; min-height: 96px; padding: .9rem .5rem;
+  background: #fff; border: 1px solid var(--pl-border); border-radius: 18px; color: var(--pl-charcoal); font-weight: 600; text-align: center; text-decoration: none; }
+.action-tile .bi { font-size: 1.7rem; line-height: 1; color: var(--pl-primary); }
+.action-tile:hover, .action-tile:focus-visible { border-color: var(--pl-primary); color: var(--pl-primary); }
+.action-tile:active { background: var(--pl-mint); }
 .dash-topbar h1 { min-width: 0; }
 
 /* ---------- Logo ---------- */

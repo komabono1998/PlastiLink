@@ -1,13 +1,14 @@
 <?php /** @var array $myHubs @var int $pickersTotal @var int $pickersPending @var array $today @var array $recent @var array $stock @var int $transfersWaiting @var int $adjustmentsPending @var array $orderStats @var int $payoutsToPay @var int $payoutsToApprove */ ?>
 <?= component('welcome', [
-    'user' => auth_user(), 'blurb' => 'Hub operations',
-    'coming' => ['Reports and analytics (Phase 8)'],
+    'user' => auth_user(), 'blurb' => 'Hub operations', 'coming' => [],
 ]) ?>
 
-<div class="d-flex flex-wrap gap-2 mt-1 mb-3">
-  <?php if (can('collections.record')): ?><a class="btn btn-primary btn-lg" href="<?= e(url('/collections/new')) ?>"><i class="bi bi-plus-circle"></i> Record a collection</a><?php endif; ?>
-  <?php if (can('pickers.register')): ?><a class="btn btn-outline-primary btn-lg" href="<?= e(url('/pickers/register')) ?>"><i class="bi bi-person-plus"></i> Register a picker</a><?php endif; ?>
-</div>
+<?= component('action-tiles', ['tiles' => array_values(array_filter([
+    can('collections.record') ? ['/collections/new', 'plus-circle', 'Record a collection'] : null,
+    can('pickers.register') ? ['/pickers/register', 'person-plus', 'Register a picker'] : null,
+    can('collections.view') ? ['/collections', 'box-seam', 'Collections'] : null,
+    can('payments.view') ? ['/payouts', 'cash-stack', 'Payouts'] : null,
+]))]) ?>
 
 <h2 class="h6 text-muted">Today at my hubs</h2>
 <div class="row g-3 mb-4">

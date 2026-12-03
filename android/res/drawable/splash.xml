@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown for the moment before the first page appears. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#0E261E" /></item>
+    <item><bitmap android:gravity="center" android:src="@drawable/splash_icon" /></item>
+</layer-list>

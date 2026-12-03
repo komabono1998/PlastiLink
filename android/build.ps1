@@ -1,18 +1,19 @@
 <#
   Build the PlastiLink Android test app (APK) without Gradle.
 
+    powershell -ExecutionPolicy Bypass -File android\build.ps1                      (opens https://plastilink.org/)
     powershell -ExecutionPolicy Bypass -File android\build.ps1 -ServerUrl http://192.168.1.20/PlastiLink/
 
-  -ServerUrl  The address the app opens (must end with a slash). Use https:// for a live site.
+  -ServerUrl  The address the app opens (must end with a slash). Defaults to the live site.
               A plain http:// address is allowed ONLY for that one host (network security config), so use it for local testing only.
   -Tools      Folder holding the JDK and Android SDK (default C:\Android-build): jdk\, sdk\build-tools\34.0.0, sdk\platforms\android-34
   Output:     deploy\dist\plastilink-test.apk (signed with a test key kept in <Tools>\keys, never in the project)
 #>
 param(
-    [Parameter(Mandatory = $true)][string]$ServerUrl,
+    [string]$ServerUrl = 'https://plastilink.org/',
     [string]$Tools = 'C:\Android-build',
-    [string]$Version = '1.0.0',
-    [int]$VersionCode = 1
+    [string]$Version = '1.1.0',
+    [int]$VersionCode = 2
 )
 $ErrorActionPreference = 'Continue'
 
