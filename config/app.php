@@ -12,7 +12,7 @@ return [
     'debug'    => false,                 // NEVER true in production
     'timezone' => 'Africa/Kampala',
     'currency' => 'UGX',
-    // Public contact details shown on the About, Contact and Privacy pages. Empty ones are left out. Set them in .env (CONTACT_*).
+    // Public contact details shown on the About, Contact and Privacy pages. Empty ones are left out. These are starting values (CONTACT_* in .env); what the Super Administrator saves at /admin/contact wins.
     'contact'  => ['name' => '', 'phone' => '', 'whatsapp' => '', 'email' => '', 'address' => '', 'hours' => ''],
     'locale'   => 'en_UG',
     'url'      => '',                    // e.g. https://plastilink.example (set in production; used in emailed links)

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Public information pages, the 18+ check, personal-data requests and public hub details.
+ * Public information pages, the 18+ check, personal-data requests, public hub details and the admin contact screen.
  *   php tests/phase13_public_pages.php [base-url]
  * Creates temporary records ("P13TEST ...") and removes them afterwards.
  */
@@ -19,6 +19,7 @@ use App\Models\DataRequest;
 use App\Models\Hub;
 use App\Models\Neighbourhood;
 use App\Models\User;
+use App\Services\ContactService;
 use App\Services\DataRequestService;
 use App\Services\HubService;
 use App\Services\PickerService;
@@ -29,7 +30,17 @@ $pdo = Database::connection();
 $pass = 0;
 $fail = 0;
 
-$cleanup = function () use ($pdo): void {
+$savedContact = $pdo->query("SELECT setting_key, setting_value, value_type, description, is_public FROM system_settings WHERE setting_key LIKE 'contact.%'")->fetchAll(PDO::FETCH_NUM);
+$cleanup = function () use ($pdo, $savedContact): void {
+    // the real contact details are put back exactly as they were
+    $pdo->exec("DELETE FROM system_settings WHERE setting_key LIKE 'contact.%'");
+    foreach ($savedContact as $row) {
+        $pdo->prepare('INSERT INTO system_settings (setting_key, setting_value, value_type, description, is_public) VALUES (?, ?, ?, ?, ?)')->execute($row);
+    }
+    $usr = implode(',', array_map('intval', $pdo->query("SELECT id FROM users WHERE email LIKE 'phase13test.%'")->fetchAll(PDO::FETCH_COLUMN))) ?: '0';
+    $pdo->exec("DELETE FROM audit_logs WHERE user_id IN ($usr) OR (entity_type = 'user' AND entity_id IN ($usr))");
+    $pdo->exec("DELETE FROM login_attempts WHERE identifier LIKE '%phase13test%'");
+    $pdo->exec("DELETE FROM users WHERE id IN ($usr)");
     $pdo->exec("DELETE FROM data_requests WHERE full_name LIKE 'P13TEST%'");
     $pdo->exec("DELETE FROM audit_logs WHERE action LIKE 'data_request.%' AND created_at > UTC_TIMESTAMP() - INTERVAL 1 HOUR");
     $hubs = implode(',', array_map('intval', $pdo->query("SELECT id FROM collection_hubs WHERE name LIKE 'P13TEST%'")->fetchAll(PDO::FETCH_COLUMN))) ?: '0';
@@ -87,6 +98,35 @@ $saved = HubService::save(null, $in, $admin);
 $pub = array_values(array_filter(Hub::publicLocations(), static fn($h) => $h['name'] === 'P13TEST Hub'))[0] ?? [];
 check('Opening hours and phone are saved and published for the hub', !$saved['errors'] && ($pub['hours'] ?? '') === 'Mon to Sat, 8am to 5pm' && ($pub['phone'] ?? '') === '+256700013100');
 check('The home page shows them in the hub list', str_contains(req($anon, 'GET', '/')['body'], 'Mon to Sat, 8am to 5pm'));
+
+// ---- contact details edited by the Super Administrator
+$pw = 'Phase13Test!pw';
+$cl = [];
+foreach (['sa' => 'super_admin', 'pm' => 'project_manager'] as $k => $role) {
+    User::create(['role' => $role, 'full_name' => "P13TEST $k", 'email' => "phase13test.$k@example.test", 'password' => $pw, 'status' => 'active']);
+    $cl[$k] = newClient();
+    login($cl[$k], "phase13test.$k@example.test", $pw);
+}
+$guest = req(newClient(), 'GET', '/admin/contact');
+check('Visitors are sent to sign in from the contact settings', $guest['status'] === 303 && loc($guest) === '/login');
+check('A Project Manager cannot open or save the contact settings', req($cl['pm'], 'GET', '/admin/contact')['status'] === 403
+    && req($cl['pm'], 'POST', '/admin/contact', ['_csrf' => 'x', 'name' => 'P13TEST PM'])['status'] >= 400);
+check('The service refuses a non-administrator too', isset(ContactService::save(['name' => 'P13TEST PM'], ['id' => 1, 'role_slug' => 'project_manager'])['errors']['_']));
+$form = req($cl['sa'], 'GET', '/admin/contact');
+check('The Super Administrator sees the form and the menu link', $form['status'] === 200 && str_contains($form['body'], 'name="whatsapp"') && str_contains($form['body'], 'Contact details'));
+check('The form refuses a POST without its token', req($cl['sa'], 'POST', '/admin/contact', ['name' => 'P13TEST NoToken'])['status'] >= 400);
+$in = ['name' => 'P13TEST <b>Desk</b>', 'phone' => '0700013200', 'whatsapp' => '', 'email' => 'desk@example.test', 'address' => 'P13TEST Road', 'hours' => 'P13TEST weekdays'];
+$bad = req($cl['sa'], 'POST', '/admin/contact', ['_csrf' => csrfFrom($form['body']), 'phone' => '12', 'email' => 'nope'] + $in);
+$badPage = follow($cl['sa'], $bad)['body'];
+check('Bad phone and email are rejected, keeping what was typed', str_contains($badPage, 'Enter a Ugandan number') && str_contains($badPage, 'valid email') && str_contains($badPage, 'value="nope"'));
+$saved = req($cl['sa'], 'POST', '/admin/contact', ['_csrf' => csrfFrom($badPage)] + $in);
+check('Saving succeeds with a confirmation', str_contains(follow($cl['sa'], $saved)['body'], 'Contact details saved'));
+$public = req(newClient(), 'GET', '/contact')['body'];
+check('The Contact page shows the saved details, escaped and with the phone normalised', str_contains($public, 'P13TEST &lt;b&gt;Desk') && str_contains($public, '+256700013200') && str_contains($public, 'desk@example.test') && !str_contains($public, 'wa.me'));
+ContactService::save(['name' => ''] + $in, ['id' => (int) $adminId, 'role_slug' => 'super_admin']);
+check('Clearing a field hides it from the public page', !str_contains(req(newClient(), 'GET', '/contact')['body'], 'P13TEST &lt;b&gt;Desk'));
+check('The change is in the audit trail', (int) $pdo->query("SELECT COUNT(*) FROM audit_logs WHERE action = 'contact.changed' AND created_at > UTC_TIMESTAMP() - INTERVAL 5 MINUTE")->fetchColumn() >= 2);
+$pdo->exec("DELETE FROM audit_logs WHERE action = 'contact.changed' AND created_at > UTC_TIMESTAMP() - INTERVAL 5 MINUTE");
 
 $cleanup();
 printf("\n%d passed, %d failed\n", $pass, $fail);

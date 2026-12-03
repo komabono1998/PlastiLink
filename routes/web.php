@@ -24,6 +24,7 @@ use App\Controllers\OrderController;
 use App\Controllers\TransferController;
 use App\Controllers\PriceController;
 use App\Controllers\ReceiptController;
+use App\Controllers\ContactSettingsController;
 use App\Controllers\DashboardController;
 use App\Controllers\HealthController;
 use App\Controllers\HomeController;
@@ -236,6 +237,10 @@ $router->get('/approvals', [ApprovalController::class, 'index'], [$auth, new Any
 $dataAdmin = [$auth, new RoleMiddleware('super_admin')];
 $router->get('/admin/data-requests', [DataRequestController::class, 'index'], $dataAdmin);
 $router->post('/admin/data-requests/{id:\d+}', [DataRequestController::class, 'update'], $dataAdmin);
+
+// Public contact details: Super Administrator only
+$router->get('/admin/contact', [ContactSettingsController::class, 'edit'], $dataAdmin);
+$router->post('/admin/contact', [ContactSettingsController::class, 'update'], $dataAdmin);
 
 // Role dashboards: every route is protected on the server, not just hidden in the menu.
 $router->get('/admin', [DashboardController::class, 'admin'], [$auth, new RoleMiddleware('super_admin', 'project_manager')]);
