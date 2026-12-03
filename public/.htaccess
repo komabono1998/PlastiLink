@@ -16,6 +16,7 @@ DirectoryIndex index.php
 
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest
+    AddType application/vnd.android.package-archive .apk
 </IfModule>
 
 <IfModule mod_headers.c>

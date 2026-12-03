@@ -97,6 +97,13 @@ $apk = Join-Path $dist 'plastilink-test.apk'
 & "$bt\apksigner.bat" verify --verbose $apk | Select-Object -First 4
 Remove-Item $work -Recurse -Force
 
+# A build for the live site is also placed where the home page's download button looks for it
+if ($ServerUrl -eq 'https://plastilink.org/') {
+    $web = Join-Path $project 'public\downloads'
+    New-Item -ItemType Directory -Force $web | Out-Null
+    Copy-Item $apk (Join-Path $web 'plastilink.apk') -Force
+}
+
 $hash = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLower()
 Write-Output ("Built {0} ({1} KB)" -f $apk, [int]((Get-Item $apk).Length / 1KB))
 Write-Output "Opens:  $start"

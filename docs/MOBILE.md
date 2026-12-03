@@ -29,7 +29,9 @@
 - The app stores nothing itself; sign-in, data and all rules stay on the server.
 - For the Play Store you would sign with a private release key and a live https address. Do not reuse the test key.
 
-Installing the test APK: copy it to the phone, open it, and allow "install unknown apps" for the app you opened it from. The phone needs mobile data or Wi-Fi. (A build pointed at your PC also needs the same Wi-Fi and XAMPP running.)
+**Download button.** The home page offers the app when `public/downloads/plastilink.apk` exists on the server (a build for `https://plastilink.org/` puts it there locally; upload it with the site). It is not kept in git. To withdraw it, delete the file. It is signed with the test key: moving to a release key later means users must uninstall and install again.
+
+Installing the APK: copy it to the phone, open it, and allow "install unknown apps" for the app you opened it from. The phone needs mobile data or Wi-Fi. (A build pointed at your PC also needs the same Wi-Fi and XAMPP running.)
 
 ## Logo
 

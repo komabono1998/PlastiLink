@@ -1,5 +1,6 @@
 <?php /** @var array|null $targets */
 $tg = $targets ?? null;
+$apk = $apk ?? null;
 $goalKg = $tg && $tg['kg'] !== null ? number_format((int) $tg['kg']) : null;
 ?>
 <!-- Hero -->
@@ -14,7 +15,7 @@ $goalKg = $tg && $tg['kg'] !== null ? number_format((int) $tg['kg']) : null;
           <a class="btn btn-lime btn-lg" href="<?= e(url('/register')) ?>"><i class="bi bi-person-plus" aria-hidden="true"></i> I am a waste picker</a>
           <a class="btn btn-outline-light btn-lg" href="<?= e(url('/register/recycler')) ?>"><i class="bi bi-building" aria-hidden="true"></i> I am a recycler</a>
         </div>
-        <p class="small mt-3 mb-0 text-white-50">Already registered? <a class="link-light" href="<?= e(url('/login')) ?>">Sign in</a></p>
+        <p class="small mt-3 mb-0 text-white-50">Already registered? <a class="link-light" href="<?= e(url('/login')) ?>">Sign in</a><?php if ($apk): ?> · <a class="link-light" href="#get-app">Get the Android app</a><?php endif; ?></p>
       </div>
       <div class="col-lg-5">
         <figure class="hero-photo mb-0">
@@ -230,6 +231,32 @@ $center = $map['center'] ?? [2.7746, 32.2990];
     </div>
   </div>
 </section>
+
+<?php if ($apk): ?>
+<!-- Android app download -->
+<section class="container pb-5" id="get-app" aria-labelledby="app-h">
+  <div class="card"><div class="card-body p-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <span class="land-kicker">Android app</span>
+        <h2 class="h3 fw-bold mb-2" id="app-h">PlastiLink on your phone</h2>
+        <p class="text-muted">For waste pickers and hub staff. It uses the same account as the website and needs mobile data or Wi-Fi.</p>
+        <a class="btn btn-primary btn-lg" href="<?= e($apk['url']) ?>" download="plastilink.apk"><i class="bi bi-download" aria-hidden="true"></i> Download the app</a>
+        <p class="small text-muted mt-2 mb-0">APK file, <?= e($apk['kb']) ?> KB · Android 7 or newer · early version, not on Google Play</p>
+      </div>
+      <div class="col-lg-6">
+        <h3 class="h6">How to install</h3>
+        <ol class="small mb-2">
+          <li>Open this page on your Android phone and tap <strong>Download the app</strong>.</li>
+          <li>Open the downloaded file.</li>
+          <li>If the phone asks, allow your browser to install apps, then tap <strong>Install</strong>. Android may warn that the app is not from Google Play.</li>
+        </ol>
+        <p class="small text-muted mb-0">Only download it from this website. Not on Android? Use the website: it works the same.</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+<?php endif; ?>
 
 <!-- Call to action -->
 <section class="container pb-5">

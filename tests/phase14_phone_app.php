@@ -67,6 +67,18 @@ check('Receipts print inside the app (website and app agree on the print address
 check('The app gives the location only to its own site', preg_match('/if \(!sameApp\(Uri\.parse\(origin\)\)\) \{\s*callback\.invoke\(origin, false, false\)/', $java) === 1);
 check('The app is built for the live HTTPS site by default', str_contains((string) file_get_contents("$root/android/build.ps1"), "\$ServerUrl = 'https://plastilink.org/'"));
 
+// ---- download button on the home page
+$apkFile = "$root/public/downloads/plastilink.apk";
+$home = req(newClient(), 'GET', '/')['body'];
+if (is_file($apkFile)) {
+    check('The home page offers the app download', str_contains($home, 'id="get-app"') && str_contains($home, 'downloads/plastilink.apk?v='));
+    $dl = req(newClient(), 'GET', '/downloads/plastilink.apk');
+    check('The file downloads and is the one on disk', $dl['status'] === 200 && hash('sha256', $dl['body']) === hash_file('sha256', $apkFile), (string) $dl['status']);
+} else {
+    check('Without the file there is no download button', !str_contains($home, 'id="get-app"'));
+}
+check('The button is hidden inside the app', preg_match('/is_file\(\$file\) && !str_contains\(Request::userAgent\(\), \'PlastiLinkApp\/\'\)/', (string) file_get_contents("$root/app/Controllers/HomeController.php")) === 1);
+
 $cleanup();
 printf("\n%d passed, %d failed\n", $pass, $fail);
 exit($fail === 0 ? 0 : 1);

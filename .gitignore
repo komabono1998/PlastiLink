@@ -20,6 +20,8 @@ node_modules/
 storage/backups/*
 !storage/backups/.gitkeep
 /deploy/dist/
+# The Android app offered for download (built by android/build.ps1, uploaded with the site)
+/public/downloads/*.apk
 
 # Android test app build output (the APK itself goes to deploy/dist, already ignored)
 /android/build/

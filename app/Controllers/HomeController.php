@@ -34,7 +34,14 @@ final class HomeController extends Controller
             $hubs = [];
         }
 
+        // The Android app is offered only when the file has been put on this server, and not to someone already using the app.
+        $file = BASE_PATH . '/public/downloads/plastilink.apk';
+        $apk = is_file($file) && !str_contains(Request::userAgent(), 'PlastiLinkApp/')
+            ? ['url' => url('/downloads/plastilink.apk') . '?v=' . filemtime($file), 'kb' => (int) ceil(filesize($file) / 1024)]
+            : null;
+
         return $this->view('home/index', [
+            'apk'     => $apk,
             'title'   => 'Home',
             'targets' => $targets,
             'hubs'    => $hubs,
